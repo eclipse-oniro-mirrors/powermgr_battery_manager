@@ -146,6 +146,10 @@ ohos_shared_library("batteryservice") {
     defines += [ "BATTERY_USER_VERSION" ]
   }
 
+  if (use_libfuzzer) {
+    defines += [ "FUZZ_TEST" ]
+  }
+
   subsystem_name = "powermgr"
   part_name = "battery_manager"
 }
