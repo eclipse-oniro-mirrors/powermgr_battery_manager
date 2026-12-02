@@ -40,7 +40,7 @@
 - `services/native/resources/`：资源文件（充电音等）。
 - `charger/`：**关机充电模式独立子模块**，含独立 `sa_profile/`、`include/dev/`、`src/dev/`、`resources/`，是开机外的另一个执行入口。
 - `sa_profile/3302.json`：SA 3302 注册配置，`min_hdi_proxy_version: ["libbattery_proxy_2.0.z.so"]`。
-- `batterymgr.gni`：6 个特性开关。
+- `batterymgr.gni`：7 个特性开关（含 `support_battery_cli`）。
 - `batterymgr.yaml`：HiSysEvent 配置。
 - `utils/native/`：跨仓共享工具（部分被 `power_manager` 等仓引用）。
 - `utils/hookmgr/`：钩子管理器（跨仓共享，charger 模块依赖）。
@@ -122,6 +122,18 @@
 | 构建配置 | `bundle.json`（依赖、syscap、rom/ram）+ `batterymgr.gni`（特性开关、part 检测）+ 各 `BUILD.gn` |
 | DFX（日志/事件） | `batterymgr.yaml`（HiSysEvent 配置）+ grep `HiSysEvent` 调用点 |
 
+### docs/knowledge 文档路由
+
+| 问题 | 先读 |
+|---|---|
+| 业务定位、核心流程与消费方 | [业务背景](docs/knowledge/business-context.md) |
+| 架构分层与构建入口 | [架构设计](docs/knowledge/architecture.md) |
+| 修改代码前的编码约束 | [编码铁律](docs/knowledge/coding-standards.md) |
+| 术语 | [术语表](docs/knowledge/glossary.md) |
+| 核心实体与生命周期 | [业务实体](docs/knowledge/battery-Entity.md) |
+| 核心技术机制 | [技术机制](docs/knowledge/battery-Technology.md) |
+| 对外API面盘点、API契约、场景用法与变更边界 | [API知识库](docs/api-knowledge/README.md) |
+
 ### Path-based routing
 
 | 修改路径 | 需了解的上下文 |
@@ -136,7 +148,7 @@
 | `charger/` | **独立子模块**，关机充电模式，有自己的 SA 入口和资源，与开机服务互斥运行 |
 | `charger/include/dev/` + `charger/src/dev/` | 设备适配层，不同硬件的关机充电 UI 差异 |
 | `frameworks/ets/taihe/` | taihe FFI **生成产物**，修改 `.taihe` 源文件后由构建系统重生成 |
-| `batterymgr.gni` | 6 个特性开关 + 多个 part 检测（`has_hiviewdfx_hisysevent_part` / `has_sensors_miscdevice_part` / `has_drivers_interface_display_part` / `has_drivers_interface_light_part` / `has_graphic_surface_part` / `has_ui_lite_part` / `has_graphic_utils_lite_part`），开关变更需同步 `bundle.json` |
+| `batterymgr.gni` | 7 个特性开关（含 `support_battery_cli`） + 多个 part 检测（`has_hiviewdfx_hisysevent_part` / `has_sensors_miscdevice_part` / `has_drivers_interface_display_part` / `has_drivers_interface_light_part` / `has_graphic_surface_part` / `has_ui_lite_part` / `has_graphic_utils_lite_part`），开关变更需同步 `bundle.json` |
 | `utils/native/` + `utils/hookmgr/` | 跨仓共享工具，修改影响 `power_manager` 等下游仓 |
 | `batterymgr.yaml` | HiSysEvent 事件定义，新增事件需在此声明 |
 
@@ -149,15 +161,15 @@
 | BatterySrv | Battery Service，本服务简称，SA 3302 | 本文件 + `sa_profile/3302.json` |
 | BatteryInfo | 电池信息数据模型（容量、电压、温度、健康、技术类型等），跨进程传输 | `interfaces/inner_api/native/include/battery_info.h` |
 | PluggedType | 充电类型（USB/AC/WIRELESS/NONE），变更影响所有充电逻辑分支 | `battery_info.h` 中 `PlugType` 枚举 |
-| BatteryCapacityLevel | 容量档位（CRITICAL/LOW/NORMAL/HIGH/FULL），变更影响 UI 提示与省电策略 | `battery_info.h` 中 `BatteryCapacityLevel` 枚举 |
-| HealthStatus | 电池健康状态（UNKNOWN/GOOD/OVERHEAT/DEAD/OVERVOLTAGE/UNSPECIFIED_FAILURE/COLD），变更影响诊断 | `battery_info.h` 中 `BatteryHealthState` 枚举 |
+| BatteryCapacityLevel | 容量档位（9值：NONE/FULL/HIGH/NORMAL/LOW/WARNING/CRITICAL/SHUTDOWN/RESERVED），变更影响 UI 提示与省电策略 | `battery_info.h` 中 `BatteryCapacityLevel` 枚举 |
+| HealthStatus | 电池健康状态（UNKNOWN/GOOD/OVERHEAT/DEAD/OVERVOLTAGE/COLD），变更影响诊断 | `battery_info.h` 中 `BatteryHealthState` 枚举 |
 | ChargingSound | 充电音效，特性开关默认关闭 | `services/native/include/charging_sound.h` + `batterymgr.gni` |
 | Charger | 关机充电子模块，独立 SA 入口，与开机服务互斥 | `charger/` |
 | HookMgr | 钩子管理器，允许在固定执行点插入预处理逻辑（跨仓共享） | `utils/hookmgr/` |
 | HDIServiceStatusListener | HDI 上下线监听器，HDI 服务重启时需重新订阅 | `services/native/include/hdi_service_status_listener.h` |
 | BatteryConfig | 场景化电池配置，支持按场景读写配置项 | `services/native/include/battery_config.h` + `IBatterySrv.idl` 中 `SetBatteryConfig`/`GetBatteryConfig` |
 | CommonEvent | OpenHarmony 公共事件机制，电池事件通过 `usual.event.BATTERY_*` 广播 | `services/native/include/battery_notify.h` |
-| IBatterySrv | IPC 接口（IDL 定义），含 17 个方法 | `services/zidl/IBatterySrv.idl` |
+| IBatterySrv | IPC 接口（IDL 定义），含 18 个方法 | `services/zidl/IBatterySrv.idl` |
 | IDL | 接口定义语言，本项目使用 `.idl` 文件生成 IPC proxy/stub | `services/zidl/IBatterySrv.idl` |
 | SystemAbility / SA | OpenHarmony 系统服务框架，本服务 SA ID 3302 | `sa_profile/3302.json` |
 | sptr | OpenHarmony 共享指针（`refbase.h`），非 `std::shared_ptr` | 全项目 |
