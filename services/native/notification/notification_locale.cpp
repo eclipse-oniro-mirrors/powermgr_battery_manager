@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include <charconv>
 #include <unistd.h>
 #include <cJSON.h>
 #include <securec.h>
@@ -35,9 +36,12 @@ constexpr const char* ELEMENT_STRING_FILE = "/element/string.json";
 constexpr const char* DEFAULT_LANGUAGE_EN = "base";
 constexpr const char* REVERSE_CHARGE_WITH_POWER_DISPLAY_TEXT_KEY =
     "reverse_super_charge_with_power_detail_display_start_text";
+constexpr const char* REVERSE_CHARGE_WITH_BATTERY_DISPLAY_TEXT_KEY =
+    "reverse_super_charge_with_battery_display_start_text";
 constexpr char WATT = 'W';
 constexpr char PERCENT = '%';
 constexpr uint32_t VALID_STRING_LEN = 2;
+constexpr int32_t MIN_POWER_DISPLAY_WATT = 40;
 }
 
 namespace OHOS {
@@ -171,17 +175,33 @@ std::string NotificationLocale::FillTextWithPower(const std::string& text)
     std::string powerStr = GetBatteryConfig("max_power");
     std::string batteryLevelStr = GetBatteryConfig("sink_bat_level");
     if (powerStr.size() <= VALID_STRING_LEN + 1 || batteryLevelStr.size() <= VALID_STRING_LEN) {
-        {
-            std::shared_lock<std::shared_mutex> lock(dataMutex_);
-            auto iter = stringMap_.find("reverse_super_charge_start_text");
-            if (iter != stringMap_.end()) {
-                return iter->second;
-            }
+        std::string startText = GetStringByKey("reverse_super_charge_start_text");
+        if (!startText.empty()) {
+            return startText;
         }
+        BATTERY_HILOGE(COMP_SVC, "reverse_super_charge_start_text not found");
         return text;
     }
     powerStr = powerStr.substr(0, powerStr.size() - VALID_STRING_LEN - 1);
     batteryLevelStr = batteryLevelStr.substr(0, batteryLevelStr.size() - VALID_STRING_LEN);
+    int32_t power = 0;
+    std::from_chars(powerStr.data(), powerStr.data() + powerStr.size(), power);
+
+    if (power < MIN_POWER_DISPLAY_WATT) {
+        std::string batteryText = GetStringByKey(REVERSE_CHARGE_WITH_BATTERY_DISPLAY_TEXT_KEY);
+        if (!batteryText.empty()) {
+            std::string level = batteryLevelStr;
+            level.push_back(PERCENT);
+            std::string buffer(batteryText.size() + level.size() + 1, '\0');
+            int ret = sprintf_s(&buffer[0], buffer.size(), batteryText.c_str(), level.c_str());
+            if (ret < 0) {
+                BATTERY_HILOGE(COMP_SVC, "sprintf_s failed: %{public}d", ret);
+                return text;
+            }
+            buffer.resize(ret);
+            return buffer;
+        }
+    }
     return GetPowerDisplayString(text, powerStr, batteryLevelStr);
 }
 
