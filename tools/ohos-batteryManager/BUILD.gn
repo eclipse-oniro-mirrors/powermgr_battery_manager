@@ -28,6 +28,7 @@ ohos_cli_executable("ohos-batteryManager") {
 
   sources = [
     "src/cli_handler.cpp",
+    "src/cli_log.cpp",
     "src/main.cpp",
   ]
 

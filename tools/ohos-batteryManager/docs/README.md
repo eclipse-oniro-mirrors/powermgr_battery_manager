@@ -13,11 +13,11 @@ ohos-batteryManager <command> [options]
 ## 约束限制
 
 - 运行环境：OpenHarmony，`minApiLevel: 26`（由描述文件声明，供上层调度/安装侧判断兼容性）。
-- 支持设备：手机（phone）、平板（tablet）、PC/二合一（2in1）。
+- 支持设备：phone、tablet、2in1。
 - 前置依赖：BatteryService（SA 3302）必须已启动，可通过 `ps -ef | grep powermgr` 检查。
 - 权限约束：
   - `capacity`：无需权限（描述文件 `visibility: public`）。
-  - `total-energy`、`remain-energy`：要求调用方为系统身份（描述文件声明 `requirePermissions: ["ohos.permission.cli.BATTERY_INFO"]`、`visibility: private`）。
+  - `total-energy`、`remain-energy`：要求调用方为系统应用（描述文件声明 `requirePermissions: ["ohos.permission.cli.BATTERY_INFO"]`、`visibility: private`）。
 - 本工具为一次性查询命令，不支持常驻监控或事件订阅。
 
 ## 参数说明
@@ -26,7 +26,7 @@ ohos-batteryManager <command> [options]
 |------|------|------|--------|------|
 | `--help` | flag | 否 | 无 | 显示工具或子命令的帮助信息 |
 | `--version` | flag | 否 | 无 | 显示工具版本号（与描述文件 `version` 字段一致） |
-| `capacity` | 子命令 | 否 | 无 | 查询电池电量百分比（0-100） |
+| `capacity` | 子命令 | 否 | 无 | 查询电池电量百分比 |
 | `total-energy` | 子命令 | 否 | 无 | 查询电池总能量（mAh） |
 | `remain-energy` | 子命令 | 否 | 无 | 查询电池剩余能量（mAh） |
 
@@ -71,6 +71,22 @@ ohos-batteryManager remain-energy
 # 输出：{"type":"result","status":"success","data":{"remainEnergy":3200}}
 ```
 
+## 错误处理示例
+
+```bash
+# Extra arguments rejected
+ohos-batteryManager capacity extra_arg
+# {"type":"result","status":"failed","errCode":"ERR_ARG_INVALID","errMsg":"Unexpected argument for 'capacity' command. This command takes no arguments.","suggestion":"Usage: ohos-batteryManager capacity"}
+
+# Unknown command
+ohos-batteryManager unknown
+# {"type":"result","status":"failed","errCode":"ERR_UNKNOWN_COMMAND","errMsg":"Unknown command: 'unknown'.","suggestion":"Run 'ohos-batteryManager --help' for available commands."}
+
+# No command specified
+ohos-batteryManager
+# {"type":"result","status":"failed","errCode":"ERR_NO_COMMAND","errMsg":"No command specified.","suggestion":"Run 'ohos-batteryManager --help' for available commands."}
+```
+
 ## 输出格式
 
 - **stdout**：JSON 结果，成功与失败响应均输出到 stdout。
@@ -87,35 +103,11 @@ ohos-batteryManager remain-energy
 {"type":"result","status":"failed","errCode":"ERR_BATT_SERVICE_UNAVAILABLE","errMsg":"Failed to get battery capacity. BatterySrvClient returned invalid value.","suggestion":"Check if powermgr process is running: ps -ef | grep powermgr"}
 ```
 
-## 日志与排障
-
-工具通过系统维测通道 hilog 输出维护日志，用于问题定位与全链路追踪：
-
-- 日志域（domain）：`0xD002921`（`DOMAIN_FRAMEWORK`，已在系统 hilog 域白名单内）
-- 日志标签（tag）：`BatteryManagerCli`
-- 每次调用生成唯一 `sessionId`，贯穿本次调用的全部日志，可按会话聚合检索。
-- 日志格式：`[sessionId=...][version][event] message`（工具名由 tag 体现；时间戳与日志级别由 hilog 自身统一添加，日志正文不再重复输出）
-- 关键节点：`start`（调用开始）、`validated`（参数校验结果）、`finish`（执行结束，含 `status` 与 `durationMs`）；失败时以 `ERROR` 级别输出 `error` 事件，携带 `errCode` 与 `errMsg`。
-
-日志示例：
-
-```text
-[sessionId=1766632200000-1a2b3c4d][1.0.0][start] invoked with command=capacity
-[sessionId=1766632200000-1a2b3c4d][1.0.0][validated] params ok, capacity
-[sessionId=1766632200000-1a2b3c4d][1.0.0][finish] status=success durationMs=12
-```
-
-失败场景额外输出：
-
-```text
-[sessionId=1766632201000-5e6f7a8b][1.0.0][error] errCode=ERR_BATT_SERVICE_UNAVAILABLE, errMsg=...
-[sessionId=1766632201000-5e6f7a8b][1.0.0][finish] status=failed durationMs=3 errCode=ERR_BATT_SERVICE_UNAVAILABLE
-```
-
 查看日志：
 
 ```bash
-hilog -T BatteryManagerCli
+hdc shell
+hilog | grep -i BatteryManagerCli
 ```
 
 ## 编译

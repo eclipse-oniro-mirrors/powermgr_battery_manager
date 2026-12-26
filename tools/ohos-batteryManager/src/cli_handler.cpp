@@ -15,14 +15,12 @@
 
 #include "cli_handler.h"
 
-#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <datetime_ex.h>
 #include <functional>
 #include <iostream>
-#include <random>
-#include <sstream>
 #include <string>
 #include <unordered_map>
 
@@ -48,10 +46,10 @@ struct cJSONDeleter {
 };
 using cJSONPtr = std::unique_ptr<cJSON, cJSONDeleter>;
 
-static constexpr uint32_t CLI_SUCCESS = 0;
-static constexpr uint32_t CLI_FAILURE = 1;
-static constexpr uint32_t CLI_CMD_PARAM_INDEX_1 = 1;
-static constexpr uint32_t CLI_CMD_PARAM_INDEX_2 = 2;
+static constexpr int CLI_SUCCESS = 0;
+static constexpr int CLI_FAILURE = 1;
+static constexpr int CLI_CMD_PARAM_INDEX_1 = 1;
+static constexpr int CLI_CMD_PARAM_INDEX_2 = 2;
 static constexpr const char* TOOL_DESCRIPTION =
     "Battery capacity and energy query tool. "
     "Used for system management, maintenance troubleshooting and battery status inspection. "
@@ -59,58 +57,25 @@ static constexpr const char* TOOL_DESCRIPTION =
 static std::unordered_map<std::string, Command> g_commands;
 static bool g_hasSubcommands = false;
 static std::string g_lastErrCode;
-static std::chrono::steady_clock::time_point g_startTime;
+static int64_t g_startTimeMs = 0;
 
 #define CLI_LOG(fmt, ...) fprintf(stdout, fmt "\n", ##__VA_ARGS__)
 #define REGISTER_CMD(name, desc, usage, params, examples, handler) \
     g_commands[name] = { name, desc, usage, params, examples, handler }
 
-std::string& CliSessionIdStorage()
-{
-    static std::string sessionId;
-    return sessionId;
-}
-
-std::string GenerateCliSessionId()
-{
-    auto now = std::chrono::system_clock::now();
-    auto timestampMs = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
-    std::random_device randomDevice;
-    std::mt19937_64 generator(randomDevice());
-    std::uniform_int_distribution<uint64_t> distribution;
-    std::ostringstream sessionId;
-    // 时间戳段使用十进制毫秒，随机段使用十六进制
-    sessionId << timestampMs << "-" << std::hex << distribution(generator);
-    return sessionId.str();
-}
-
 static void LogStart(int argc, char** argv)
 {
-    std::string command = (argc > static_cast<int>(CLI_CMD_PARAM_INDEX_1)) ? argv[CLI_CMD_PARAM_INDEX_1] : "";
+    std::string command = (argc > CLI_CMD_PARAM_INDEX_1) ? argv[CLI_CMD_PARAM_INDEX_1] : "";
     CLI_HILOGI("[start] invoked with command=%{public}s",
         command.empty() ? "<none>" : command.c_str());
 }
 
-static void LogValidated(bool valid, const std::string& detail)
-{
-    std::string message = std::string("params ") + (valid ? "ok" : "invalid");
-    if (!detail.empty()) {
-        message += ", " + detail;
-    }
-    if (valid) {
-        CLI_HILOGI("[validated] %{public}s", message.c_str());
-    } else {
-        CLI_HILOGE("[validated] %{public}s", message.c_str());
-    }
-}
-
 static void LogFinish(int ret)
 {
-    auto durationMs = std::chrono::duration_cast<std::chrono::milliseconds>(
-        std::chrono::steady_clock::now() - g_startTime).count();
-    std::string message = std::string("status=") + (ret == static_cast<int>(CLI_SUCCESS) ? "success" : "failed") +
+    int64_t durationMs = OHOS::GetTickCount() - g_startTimeMs;
+    std::string message = std::string("status=") + (ret == CLI_SUCCESS ? "success" : "failed") +
         " durationMs=" + std::to_string(durationMs);
-    if (ret != static_cast<int>(CLI_SUCCESS) && !g_lastErrCode.empty()) {
+    if (ret != CLI_SUCCESS) {
         message += " errCode=" + g_lastErrCode;
     }
     CLI_HILOGI("[finish] %{public}s", message.c_str());
@@ -126,24 +91,6 @@ bool HasHelpFlag(int argc, char** argv, int start)
     return false;
 }
 } // namespace
-
-namespace OHOS {
-namespace PowerMgr {
-void InitCliSessionId()
-{
-    // 每次进入 HandleCommand 都重新生成，保证单次执行内的日志归属同一 sessionId
-    CliSessionIdStorage() = GenerateCliSessionId();
-}
-
-const std::string& GetCliSessionId()
-{
-    if (CliSessionIdStorage().empty()) {
-        CliSessionIdStorage() = GenerateCliSessionId();
-    }
-    return CliSessionIdStorage();
-}
-} // namespace PowerMgr
-} // namespace OHOS
 
 static int OutputFallbackError(const std::string& errCode, const std::string& errMsg,
     const std::string& suggestion)
@@ -266,12 +213,12 @@ static int PrintSubcommandHelp(const std::string& targetCmd)
 static int CmdCapacity([[maybe_unused]] int argc, [[maybe_unused]] char** argv)
 {
     if (argc > 0) {
-        LogValidated(false, "errCode=ERR_ARG_INVALID");
+        CLI_HILOGE("[validated] params invalid, errCode=ERR_ARG_INVALID");
         return OutputError("ERR_ARG_INVALID",
             "Unexpected argument for 'capacity' command. This command takes no arguments.",
             "Usage: ohos-batteryManager capacity");
     }
-    LogValidated(true, "capacity");
+    CLI_HILOGI("[validated] params ok, capacity");
 
     auto& client = OHOS::DelayedRefSingleton<OHOS::PowerMgr::BatterySrvClient>::GetInstance();
     int32_t capacity = client.GetCapacity();
@@ -289,12 +236,12 @@ static int CmdCapacity([[maybe_unused]] int argc, [[maybe_unused]] char** argv)
 static int CmdTotalEnergy([[maybe_unused]] int argc, [[maybe_unused]] char** argv)
 {
     if (argc > 0) {
-        LogValidated(false, "errCode=ERR_ARG_INVALID");
+        CLI_HILOGE("[validated] params invalid, errCode=ERR_ARG_INVALID");
         return OutputError("ERR_ARG_INVALID",
             "Unexpected argument for 'total-energy' command. This command takes no arguments.",
             "Usage: ohos-batteryManager total-energy");
     }
-    LogValidated(true, "total-energy");
+    CLI_HILOGI("[validated] params ok, total-energy");
 
     auto& client = OHOS::DelayedRefSingleton<OHOS::PowerMgr::BatterySrvClient>::GetInstance();
     int32_t totalEnergy = client.GetTotalEnergy();
@@ -312,12 +259,12 @@ static int CmdTotalEnergy([[maybe_unused]] int argc, [[maybe_unused]] char** arg
 static int CmdRemainEnergy([[maybe_unused]] int argc, [[maybe_unused]] char** argv)
 {
     if (argc > 0) {
-        LogValidated(false, "errCode=ERR_ARG_INVALID");
+        CLI_HILOGE("[validated] params invalid, errCode=ERR_ARG_INVALID");
         return OutputError("ERR_ARG_INVALID",
             "Unexpected argument for 'remain-energy' command. This command takes no arguments.",
             "Usage: ohos-batteryManager remain-energy");
     }
-    LogValidated(true, "remain-energy");
+    CLI_HILOGI("[validated] params ok, remain-energy");
 
     auto& client = OHOS::DelayedRefSingleton<OHOS::PowerMgr::BatterySrvClient>::GetInstance();
     int32_t remainEnergy = client.GetRemainEnergy();
@@ -362,20 +309,20 @@ static int DispatchCommand(int argc, char** argv)
 {
     InitCommands();
 
-    if (argc < static_cast<int>(CLI_CMD_PARAM_INDEX_2)) {
-        LogValidated(false, "errCode=ERR_NO_COMMAND");
+    if (argc < CLI_CMD_PARAM_INDEX_2) {
+        CLI_HILOGE("[validated] params invalid, errCode=ERR_NO_COMMAND");
         return OutputError("ERR_NO_COMMAND",
             "No command specified.",
             std::string("Run '") + CLI_TOOL_NAME + " --help' for available commands.");
     }
     if (strcmp(argv[CLI_CMD_PARAM_INDEX_1], "--help") == 0) {
-        LogValidated(true, "help");
+        CLI_HILOGI("[validated] params ok, help");
         PrintFullHelp();
         return CLI_SUCCESS;
     }
-    // 每个工具必须支持 --version，输出与描述文件 version 字段一致（规范 3.8）
+    // Every tool must support --version, and its output must match the version field in the description file (spec 3.8)
     if (strcmp(argv[CLI_CMD_PARAM_INDEX_1], "--version") == 0) {
-        LogValidated(true, "version");
+        CLI_HILOGI("[validated] params ok, version");
         CLI_LOG("%s", CLI_TOOL_VERSION);
         return CLI_SUCCESS;
     }
@@ -383,17 +330,17 @@ static int DispatchCommand(int argc, char** argv)
     std::string cmdName = argv[CLI_CMD_PARAM_INDEX_1];
     auto it = g_commands.find(cmdName);
     if (it == g_commands.end()) {
-        LogValidated(false, "errCode=ERR_UNKNOWN_COMMAND");
+        CLI_HILOGE("[validated] params invalid, errCode=ERR_UNKNOWN_COMMAND");
         return OutputError("ERR_UNKNOWN_COMMAND",
             std::string("Unknown command: '") + cmdName + "'.",
             std::string("Run '") + CLI_TOOL_NAME + " --help' for available commands.");
     }
     if (HasHelpFlag(argc, argv, CLI_CMD_PARAM_INDEX_2)) {
-        LogValidated(true, cmdName + " help");
+        CLI_HILOGI("[validated] params ok, %{public}s help", cmdName.c_str());
         return PrintSubcommandHelp(cmdName);
     }
 
-    // 子命令各自的参数校验（DFX-3：validated 须反映参数校验结果）在对应 handler 内完成
+    // Subcommand-specific argument validation (DFX-3: validated must reflect the validation result) is done in each handler
     return it->second.handler(argc - CLI_CMD_PARAM_INDEX_2, argv + CLI_CMD_PARAM_INDEX_2);
 }
 
@@ -401,7 +348,7 @@ int HandleCommand(int argc, char** argv)
 {
     OHOS::PowerMgr::InitCliSessionId();
     g_lastErrCode.clear();
-    g_startTime = std::chrono::steady_clock::now();
+    g_startTimeMs = OHOS::GetTickCount();
     LogStart(argc, argv);
     int ret = DispatchCommand(argc, argv);
     LogFinish(ret);
