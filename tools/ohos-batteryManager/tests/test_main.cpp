@@ -489,3 +489,15 @@ HWTEST_F(BatteryManagerCliTest, BatteryManagerCliTest_032, TestSize.Level1)
     char* argv[] = { prog, helpFlag, extra };
     EXPECT_EQ(HandleCommand(3, argv), 0);
 }
+
+/**
+ * @tc.name: BatteryManagerCliTest_035
+ * @tc.desc: Test --version outputs version and returns success (spec 3.8)
+ */
+HWTEST_F(BatteryManagerCliTest, BatteryManagerCliTest_035, TestSize.Level1)
+{
+    char prog[] = "ohos-batteryManager";
+    char versionFlag[] = "--version";
+    char* argv[] = { prog, versionFlag };
+    EXPECT_EQ(HandleCommand(2, argv), 0);
+}
