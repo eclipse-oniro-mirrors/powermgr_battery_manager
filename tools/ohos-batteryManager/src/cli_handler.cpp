@@ -340,7 +340,8 @@ static int DispatchCommand(int argc, char** argv)
         return PrintSubcommandHelp(cmdName);
     }
 
-    // Subcommand-specific argument validation (DFX-3: validated must reflect the validation result) is done in each handler
+    // Subcommand-specific argument validation (DFX-3: validated must reflect the validation result)
+    // is done in each handler
     return it->second.handler(argc - CLI_CMD_PARAM_INDEX_2, argv + CLI_CMD_PARAM_INDEX_2);
 }
 
