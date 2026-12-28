@@ -105,7 +105,9 @@ void BatteryService::OnStart()
         BATTERY_HILOGE(COMP_SVC, "Call init failed");
         return;
     }
+#ifndef FUZZ_TEST
     RegisterHdiStatusListener();
+#endif
     g_moduleMgr = ModuleMgrScan(BATTERY_PLUGIN_AUTORUN_PATH);
     if (!Publish(this)) {
         BATTERY_HILOGE(COMP_SVC, "Register to system ability manager failed");
