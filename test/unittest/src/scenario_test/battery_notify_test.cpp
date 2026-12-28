@@ -1050,7 +1050,7 @@ HWTEST_F(BatteryNotifyTest, BatteryNotify049, TestSize.Level1)
 
 /**
  * @tc.name: BatteryNotify050
- * @tc.desc: Test FormatReverseChargeText when power string empty (from_chars fails)
+ * @tc.desc: Test FormatReverseChargeText when power string is empty (from_chars fails)
  * @tc.type: FUNC
  */
 HWTEST_F(BatteryNotifyTest, BatteryNotify050, TestSize.Level1)
