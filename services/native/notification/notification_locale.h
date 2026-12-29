@@ -41,6 +41,8 @@ private:
     bool SaveJsonToMap(const std::string& fileStr, const std::string& targetPath,
         std::unordered_map<std::string, std::string>& container);
     std::string FillTextWithPower(const std::string& text);
+    std::string FormatReverseChargeText(const std::string& text, const std::string& powerStr,
+        const std::string& batteryLevelStr);
     std::string GetBatteryConfig(const std::string& config);
     std::string GetPowerDisplayString(const std::string& text, const std::string& power,
         const std::string& batteryLevel);

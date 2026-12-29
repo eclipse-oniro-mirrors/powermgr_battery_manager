@@ -967,5 +967,204 @@ HWTEST_F(BatteryNotifyTest, BatteryNotify045, TestSize.Level1)
 #endif
     BATTERY_HILOGI(LABEL_TEST, "BatteryNotify045 function end!");
 }
+
+/**
+ * @tc.name: BatteryNotify046
+ * @tc.desc: Test FormatReverseChargeText when power below threshold and battery text exists
+ * @tc.type: FUNC
+ */
+HWTEST_F(BatteryNotifyTest, BatteryNotify046, TestSize.Level1)
+{
+    BATTERY_HILOGI(LABEL_TEST, "BatteryNotify046 function start!");
+    auto& notificationLocale = NotificationLocale::GetInstance();
+    auto tmpMap = notificationLocale.stringMap_;
+    notificationLocale.stringMap_["reverse_super_charge_with_battery_display_start_text"] = "Charging %s";
+    const std::string tpl = "Power %1$s, battery %2$s";
+
+    auto ret = notificationLocale.FormatReverseChargeText(tpl, "30", "80");
+    EXPECT_EQ(ret, "Charging 80%");
+
+    notificationLocale.stringMap_ = tmpMap;
+    BATTERY_HILOGI(LABEL_TEST, "BatteryNotify046 function end!");
+}
+
+/**
+ * @tc.name: BatteryNotify047
+ * @tc.desc: Test FormatReverseChargeText when power equals threshold 40
+ * @tc.type: FUNC
+ */
+HWTEST_F(BatteryNotifyTest, BatteryNotify047, TestSize.Level1)
+{
+    BATTERY_HILOGI(LABEL_TEST, "BatteryNotify047 function start!");
+    auto& notificationLocale = NotificationLocale::GetInstance();
+    auto tmpMap = notificationLocale.stringMap_;
+    notificationLocale.stringMap_["reverse_super_charge_with_battery_display_start_text"] = "Charging %s";
+    const std::string tpl = "Power %1$s, battery %2$s";
+
+    auto ret = notificationLocale.FormatReverseChargeText(tpl, "40", "80");
+    EXPECT_EQ(ret, "Power 40W, battery 80%");
+
+    notificationLocale.stringMap_ = tmpMap;
+    BATTERY_HILOGI(LABEL_TEST, "BatteryNotify047 function end!");
+}
+
+/**
+ * @tc.name: BatteryNotify048
+ * @tc.desc: Test FormatReverseChargeText when power above threshold
+ * @tc.type: FUNC
+ */
+HWTEST_F(BatteryNotifyTest, BatteryNotify048, TestSize.Level1)
+{
+    BATTERY_HILOGI(LABEL_TEST, "BatteryNotify048 function start!");
+    auto& notificationLocale = NotificationLocale::GetInstance();
+    auto tmpMap = notificationLocale.stringMap_;
+    notificationLocale.stringMap_["reverse_super_charge_with_battery_display_start_text"] = "Charging %s";
+    const std::string tpl = "Power %1$s, battery %2$s";
+
+    auto ret = notificationLocale.FormatReverseChargeText(tpl, "66", "80");
+    EXPECT_EQ(ret, "Power 66W, battery 80%");
+
+    notificationLocale.stringMap_ = tmpMap;
+    BATTERY_HILOGI(LABEL_TEST, "BatteryNotify048 function end!");
+}
+
+/**
+ * @tc.name: BatteryNotify049
+ * @tc.desc: Test FormatReverseChargeText when power below threshold but battery text key missing
+ * @tc.type: FUNC
+ */
+HWTEST_F(BatteryNotifyTest, BatteryNotify049, TestSize.Level1)
+{
+    BATTERY_HILOGI(LABEL_TEST, "BatteryNotify049 function start!");
+    auto& notificationLocale = NotificationLocale::GetInstance();
+    auto tmpMap = notificationLocale.stringMap_;
+    notificationLocale.stringMap_.erase("reverse_super_charge_with_battery_display_start_text");
+    const std::string tpl = "Power %1$s, battery %2$s";
+
+    auto ret = notificationLocale.FormatReverseChargeText(tpl, "30", "80");
+    EXPECT_EQ(ret, "Power 30W, battery 80%");
+
+    notificationLocale.stringMap_ = tmpMap;
+    BATTERY_HILOGI(LABEL_TEST, "BatteryNotify049 function end!");
+}
+
+/**
+ * @tc.name: BatteryNotify050
+ * @tc.desc: Test FormatReverseChargeText when power string is empty (from_chars fails)
+ * @tc.type: FUNC
+ */
+HWTEST_F(BatteryNotifyTest, BatteryNotify050, TestSize.Level1)
+{
+    BATTERY_HILOGI(LABEL_TEST, "BatteryNotify050 function start!");
+    auto& notificationLocale = NotificationLocale::GetInstance();
+    auto tmpMap = notificationLocale.stringMap_;
+    notificationLocale.stringMap_["reverse_super_charge_with_battery_display_start_text"] = "Charging %s";
+    const std::string tpl = "Power %1$s, battery %2$s";
+
+    auto ret = notificationLocale.FormatReverseChargeText(tpl, "", "80");
+    EXPECT_EQ(ret, "Charging 80%");
+
+    notificationLocale.stringMap_ = tmpMap;
+    BATTERY_HILOGI(LABEL_TEST, "BatteryNotify050 function end!");
+}
+
+/**
+ * @tc.name: BatteryNotify051
+ * @tc.desc: Test FormatReverseChargeText when power string is non-numeric (from_chars fails)
+ * @tc.type: FUNC
+ */
+HWTEST_F(BatteryNotifyTest, BatteryNotify051, TestSize.Level1)
+{
+    BATTERY_HILOGI(LABEL_TEST, "BatteryNotify051 function start!");
+    auto& notificationLocale = NotificationLocale::GetInstance();
+    auto tmpMap = notificationLocale.stringMap_;
+    notificationLocale.stringMap_.erase("reverse_super_charge_with_battery_display_start_text");
+    const std::string tpl = "Power %1$s, battery %2$s";
+
+    auto ret = notificationLocale.FormatReverseChargeText(tpl, "abc", "80");
+    EXPECT_EQ(ret, "Power abcW, battery 80%");
+
+    notificationLocale.stringMap_ = tmpMap;
+    BATTERY_HILOGI(LABEL_TEST, "BatteryNotify051 function end!");
+}
+
+/**
+ * @tc.name: BatteryNotify052
+ * @tc.desc: Test FormatReverseChargeText when power below threshold and battery level empty
+ * @tc.type: FUNC
+ */
+HWTEST_F(BatteryNotifyTest, BatteryNotify052, TestSize.Level1)
+{
+    BATTERY_HILOGI(LABEL_TEST, "BatteryNotify052 function start!");
+    auto& notificationLocale = NotificationLocale::GetInstance();
+    auto tmpMap = notificationLocale.stringMap_;
+    notificationLocale.stringMap_["reverse_super_charge_with_battery_display_start_text"] = "Charging %s";
+    const std::string tpl = "Power %1$s, battery %2$s";
+
+    auto ret = notificationLocale.FormatReverseChargeText(tpl, "30", "");
+    EXPECT_EQ(ret, "Charging %");
+
+    notificationLocale.stringMap_ = tmpMap;
+    BATTERY_HILOGI(LABEL_TEST, "BatteryNotify052 function end!");
+}
+
+/**
+ * @tc.name: BatteryNotify053
+ * @tc.desc: Test FormatReverseChargeText when power above threshold and battery level empty
+ * @tc.type: FUNC
+ */
+HWTEST_F(BatteryNotifyTest, BatteryNotify053, TestSize.Level1)
+{
+    BATTERY_HILOGI(LABEL_TEST, "BatteryNotify053 function start!");
+    auto& notificationLocale = NotificationLocale::GetInstance();
+    const std::string tpl = "Power %1$s, battery %2$s";
+
+    auto ret = notificationLocale.FormatReverseChargeText(tpl, "66", "");
+    EXPECT_EQ(ret, tpl);
+
+    BATTERY_HILOGI(LABEL_TEST, "BatteryNotify053 function end!");
+}
+
+/**
+ * @tc.name: BatteryNotify054
+ * @tc.desc: Test FillTextWithPower when reverse_super_charge_start_text exists
+ * @tc.type: FUNC
+ */
+HWTEST_F(BatteryNotifyTest, BatteryNotify054, TestSize.Level1)
+{
+    BATTERY_HILOGI(LABEL_TEST, "BatteryNotify054 function start!");
+    auto& notificationLocale = NotificationLocale::GetInstance();
+    auto tmpMap = notificationLocale.stringMap_;
+    notificationLocale.stringMap_["reverse_super_charge_start_text"] = "reverse charge start";
+
+    // GetBatteryConfig returns empty in UT, so FillTextWithPower enters the early-return branch;
+    // startText is non-empty and should be returned.
+    auto ret = notificationLocale.FillTextWithPower("fallback");
+    EXPECT_EQ(ret, "reverse charge start");
+
+    notificationLocale.stringMap_ = tmpMap;
+    BATTERY_HILOGI(LABEL_TEST, "BatteryNotify054 function end!");
+}
+
+/**
+ * @tc.name: BatteryNotify055
+ * @tc.desc: Test FormatReverseChargeText when sprintf_s fails due to buffer truncation
+ * @tc.type: FUNC
+ */
+HWTEST_F(BatteryNotifyTest, BatteryNotify055, TestSize.Level1)
+{
+    BATTERY_HILOGI(LABEL_TEST, "BatteryNotify055 function start!");
+    auto& notificationLocale = NotificationLocale::GetInstance();
+    auto tmpMap = notificationLocale.stringMap_;
+    notificationLocale.stringMap_["reverse_super_charge_with_battery_display_start_text"] = "%100s";
+
+    // power=30 < 40 -> battery-display branch; format "%100s" overflows the buffer,
+    // sprintf_s returns -1 -> hit the ret < 0 branch and return the original text.
+    auto ret = notificationLocale.FormatReverseChargeText("fallback", "30", "80");
+    EXPECT_EQ(ret, "fallback");
+
+    notificationLocale.stringMap_ = tmpMap;
+    BATTERY_HILOGI(LABEL_TEST, "BatteryNotify055 function end!");
+}
 } // namespace PowerMgr
 } // namespace OHOS

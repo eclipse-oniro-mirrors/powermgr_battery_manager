@@ -184,6 +184,12 @@ std::string NotificationLocale::FillTextWithPower(const std::string& text)
     }
     powerStr = powerStr.substr(0, powerStr.size() - VALID_STRING_LEN - 1);
     batteryLevelStr = batteryLevelStr.substr(0, batteryLevelStr.size() - VALID_STRING_LEN);
+    return FormatReverseChargeText(text, powerStr, batteryLevelStr);
+}
+
+std::string NotificationLocale::FormatReverseChargeText(const std::string& text, const std::string& powerStr,
+    const std::string& batteryLevelStr)
+{
     int32_t power = 0;
     std::from_chars(powerStr.data(), powerStr.data() + powerStr.size(), power);
 
