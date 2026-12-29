@@ -88,10 +88,10 @@ HWTEST_F(BatteryNotificationTest, BatteryNotification002, TestSize.Level1)
     EXPECT_TRUE(ret);
 #endif
     std::shared_ptr<NotificationManager> notificationMgr = std::make_shared<NotificationManager>();
-    EXPECT_TRUE(notificationMgr != nullptr);
+    EXPECT_NE(notificationMgr, nullptr);
     notificationMgr->HandleNotification(popupName, 0, {});
     notificationMgr->HandleNotification(popupName, 1, {});
-    EXPECT_TRUE(notificationMgr->notificationMap_.size() == 0);
+    EXPECT_EQ(notificationMgr->notificationMap_.size(), 0);
     BATTERY_HILOGI(LABEL_TEST, "BatteryNotification002 function end!");
 }
 
@@ -110,13 +110,13 @@ HWTEST_F(BatteryNotificationTest, BatteryNotification003, TestSize.Level1)
     EXPECT_TRUE(ret);
 #endif
     std::shared_ptr<NotificationManager> notificationMgr = std::make_shared<NotificationManager>();
-    EXPECT_TRUE(notificationMgr != nullptr);
+    EXPECT_NE(notificationMgr, nullptr);
     BatteryConfig::NotificationConf nCfg;
     nCfg.name = "BatteryNotification003_popup";
     notificationMgr->PublishNotification(nCfg);
-    EXPECT_TRUE(notificationMgr->notificationMap_.size() == 1);
+    EXPECT_EQ(notificationMgr->notificationMap_.size(), 1);
     notificationMgr->CancleNotification("BatteryNotification003_popup");
-    EXPECT_TRUE(notificationMgr->notificationMap_.size() == 0);
+    EXPECT_EQ(notificationMgr->notificationMap_.size(), 0);
     BATTERY_HILOGI(LABEL_TEST, "BatteryNotification003 function end!");
 }
 
@@ -135,7 +135,7 @@ HWTEST_F(BatteryNotificationTest, BatteryNotification004, TestSize.Level1)
     EXPECT_TRUE(ret);
 #endif
     std::shared_ptr<NotificationManager> notificationMgr = std::make_shared<NotificationManager>();
-    EXPECT_TRUE(notificationMgr != nullptr);
+    EXPECT_NE(notificationMgr, nullptr);
     BatteryConfig::NotificationConf nCfg {
         .name = "BatteryNotification004_popup",
         .icon = "/etc/battery/battery_icon.png",
@@ -145,9 +145,9 @@ HWTEST_F(BatteryNotificationTest, BatteryNotification004, TestSize.Level1)
         .secondButton = std::make_pair("", ""),
     };
     notificationMgr->PublishNotification(nCfg);
-    EXPECT_TRUE(notificationMgr->notificationMap_.size() == 1);
+    EXPECT_EQ(notificationMgr->notificationMap_.size(), 1);
     notificationMgr->CancleNotification("BatteryNotification004_popup");
-    EXPECT_TRUE(notificationMgr->notificationMap_.size() == 0);
+    EXPECT_EQ(notificationMgr->notificationMap_.size(), 0);
     BATTERY_HILOGI(LABEL_TEST, "BatteryNotification004 function end!");
 }
 
@@ -166,7 +166,7 @@ HWTEST_F(BatteryNotificationTest, BatteryNotification005, TestSize.Level1)
     EXPECT_TRUE(ret);
 #endif
     std::shared_ptr<NotificationManager> notificationMgr = std::make_shared<NotificationManager>();
-    EXPECT_TRUE(notificationMgr != nullptr);
+    EXPECT_NE(notificationMgr, nullptr);
     BatteryConfig::NotificationConf nCfg {
         .name = "BatteryNotification005_popup",
         .icon = "/etc/battery/battery_icon.png",
@@ -176,9 +176,9 @@ HWTEST_F(BatteryNotificationTest, BatteryNotification005, TestSize.Level1)
         .secondButton = std::make_pair("", ""),
     };
     notificationMgr->PublishNotification(nCfg);
-    EXPECT_TRUE(notificationMgr->notificationMap_.size() == 1);
+    EXPECT_EQ(notificationMgr->notificationMap_.size(), 1);
     notificationMgr->CancleNotification("BatteryNotification005_popup");
-    EXPECT_TRUE(notificationMgr->notificationMap_.size() == 0);
+    EXPECT_EQ(notificationMgr->notificationMap_.size(), 0);
     BATTERY_HILOGI(LABEL_TEST, "BatteryNotification005 function end!");
 }
 
@@ -197,7 +197,7 @@ HWTEST_F(BatteryNotificationTest, BatteryNotification006, TestSize.Level1)
     EXPECT_TRUE(ret);
 #endif
     std::shared_ptr<NotificationManager> notificationMgr = std::make_shared<NotificationManager>();
-    EXPECT_TRUE(notificationMgr != nullptr);
+    EXPECT_NE(notificationMgr, nullptr);
     BatteryConfig::NotificationConf nCfg {
         .name = "BatteryNotification006_popup",
         .icon = "/etc/battery/battery_icon.png",
@@ -207,9 +207,9 @@ HWTEST_F(BatteryNotificationTest, BatteryNotification006, TestSize.Level1)
         .secondButton = std::make_pair("Disable", "notification.battery.test_disable"),
     };
     notificationMgr->PublishNotification(nCfg);
-    EXPECT_TRUE(notificationMgr->notificationMap_.size() == 1);
+    EXPECT_EQ(notificationMgr->notificationMap_.size(), 1);
     notificationMgr->CancleNotification("BatteryNotification006_popup");
-    EXPECT_TRUE(notificationMgr->notificationMap_.size() == 0);
+    EXPECT_EQ(notificationMgr->notificationMap_.size(), 0);
     BATTERY_HILOGI(LABEL_TEST, "BatteryNotification006 function end!");
 }
 
@@ -226,7 +226,7 @@ HWTEST_F(BatteryNotificationTest, BatteryNotification007, TestSize.Level1)
     constexpr const char* REVERSE_CHARGE_WITH_POWER_DISPLAY_POPUP_NAME =
         "reverse_super_charge_with_power_display_start";
     std::shared_ptr<NotificationManager> notificationMgr = std::make_shared<NotificationManager>();
-    EXPECT_TRUE(notificationMgr != nullptr);
+    EXPECT_NE(notificationMgr, nullptr);
     BatteryConfig::NotificationConf nCfg;
 
     nCfg.name = "testName";
@@ -248,7 +248,7 @@ HWTEST_F(BatteryNotificationTest, BatteryNotification008, TestSize.Level1)
 {
     BATTERY_HILOGI(LABEL_TEST, "BatteryNotification008 function start!");
     std::shared_ptr<NotificationManager> notificationMgr = std::make_shared<NotificationManager>();
-    EXPECT_TRUE(notificationMgr != nullptr);
+    EXPECT_NE(notificationMgr, nullptr);
 
     // Test change direction button
     BatteryConfig::NotificationConf nCfg {
@@ -260,9 +260,9 @@ HWTEST_F(BatteryNotificationTest, BatteryNotification008, TestSize.Level1)
         .secondButton = std::make_pair("", ""),
     };
     notificationMgr->PublishNotification(nCfg);
-    EXPECT_TRUE(notificationMgr->notificationMap_.size() == 1);
+    EXPECT_EQ(notificationMgr->notificationMap_.size(), 1);
     notificationMgr->CancleNotification("BatteryNotification008_popup");
-    EXPECT_TRUE(notificationMgr->notificationMap_.size() == 0);
+    EXPECT_EQ(notificationMgr->notificationMap_.size(), 0);
 
     BATTERY_HILOGI(LABEL_TEST, "BatteryNotification008 function end!");
 }

@@ -207,7 +207,7 @@ HWTEST_F(BatteryEventTestPart2, BatteryEventTestPart2004, TestSize.Level1)
     EXPECT_CALL(mockClient, GetSystemAbilityManager())
         .WillRepeatedly(testing::Return(nullptr));
     int32_t ret = g_batteryNotify->PublishEvents(info);
-    EXPECT_TRUE(ret == ERR_NO_INIT);
+    EXPECT_EQ(ret, ERR_NO_INIT);
 
     sptr<IRemoteObject> mockRemote = new MockRemoteObject(u"BatteryEventTestPart2004");
     EXPECT_CALL(mockClient, GetSystemAbilityManager())
@@ -216,13 +216,13 @@ HWTEST_F(BatteryEventTestPart2, BatteryEventTestPart2004, TestSize.Level1)
         .WillOnce(testing::Return(mockRemote));
     info.SetPluggedType(BatteryPluggedType::PLUGGED_TYPE_BUTT);
     ret = g_batteryNotify->PublishEvents(info);
-    EXPECT_TRUE(ret == ERR_OK);
+    EXPECT_EQ(ret, ERR_OK);
 
     EXPECT_CALL(mockSam, CheckSystemAbility(COMMON_EVENT_SERVICE_ID))
         .WillOnce(testing::Return(mockRemote));
     info.SetPluggedType(BatteryPluggedType::PLUGGED_TYPE_AC);
     ret = g_batteryNotify->PublishEvents(info);
-    EXPECT_TRUE(ret == ERR_OK);
+    EXPECT_EQ(ret, ERR_OK);
     BATTERY_HILOGI(LABEL_TEST, "BatteryEventTestPart2004 end.");
 }
 

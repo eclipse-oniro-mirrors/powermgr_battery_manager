@@ -111,7 +111,7 @@ HWTEST_F (BatteryClientTest, BatteryClient001, TestSize.Level1)
         auto capacity = BatterySrvClient.GetCapacity();
         BATTERY_HILOGI(LABEL_TEST, "BatteryClientTest::capacity=%{public}d", capacity);
         GTEST_LOG_(INFO) << "BatteryClient::BatteryClient001 executing, capacity=" << capacity;
-        ASSERT_TRUE(capacity == 22);
+        ASSERT_EQ(capacity, 22);
         TestUtils::WriteMock(MOCK_BATTERY_PATH + "/battery/capacity", std::to_string(tempCapacity));
     } else {
         auto capacity = BatterySrvClient.GetCapacity();
@@ -143,7 +143,7 @@ HWTEST_F (BatteryClientTest, BatteryClient002, TestSize.Level1)
             static_cast<int32_t>(chargeState));
         GTEST_LOG_(INFO) << "BatteryClient::BatteryClient002 executing, chargeState="
             << static_cast<int32_t>(chargeState);
-        ASSERT_TRUE(chargeState == OHOS::PowerMgr::BatteryChargeState::CHARGE_STATE_DISABLE);
+        ASSERT_EQ(chargeState, OHOS::PowerMgr::BatteryChargeState::CHARGE_STATE_DISABLE);
 
         TestUtils::WriteMock(MOCK_BATTERY_PATH + "/battery/status",
             chargeStateArr[static_cast<int32_t>(tempChargeState)]);
@@ -178,7 +178,7 @@ HWTEST_F (BatteryClientTest, BatteryClient003, TestSize.Level1)
             static_cast<int32_t>(healthState));
         GTEST_LOG_(INFO) << "BatteryClient::BatteryClient003 executing, healthState="
             << static_cast<int32_t>(healthState);
-        ASSERT_TRUE(healthState == OHOS::PowerMgr::BatteryHealthState::HEALTH_STATE_COLD);
+        ASSERT_EQ(healthState, OHOS::PowerMgr::BatteryHealthState::HEALTH_STATE_COLD);
 
         TestUtils::WriteMock(MOCK_BATTERY_PATH + "/battery/health",
             healthStateArr[static_cast<int32_t>(tempHealthState)]);
@@ -188,7 +188,7 @@ HWTEST_F (BatteryClientTest, BatteryClient003, TestSize.Level1)
             static_cast<int32_t>(healthState));
         GTEST_LOG_(INFO) << "BatteryClient::BatteryClient003 executing, healthState="
             << static_cast<int32_t>(healthState);
-        ASSERT_TRUE(healthState == OHOS::PowerMgr::BatteryHealthState::HEALTH_STATE_GOOD);
+        ASSERT_EQ(healthState, OHOS::PowerMgr::BatteryHealthState::HEALTH_STATE_GOOD);
     }
     BATTERY_HILOGI(LABEL_TEST, "BatteryClient::BatteryClient003 function end!");
 }
@@ -235,7 +235,7 @@ HWTEST_F (BatteryClientTest, BatteryClient005, TestSize.Level1)
         auto voltage = BatterySrvClient.GetVoltage();
         BATTERY_HILOGI(LABEL_TEST, "BatteryClientTest::voltage=%{public}d", voltage);
         GTEST_LOG_(INFO) << "BatteryClient::BatteryClient005 executing, voltage=" << voltage;
-        ASSERT_TRUE(voltage == 4654321);
+        ASSERT_EQ(voltage, 4654321);
 
         TestUtils::WriteMock(MOCK_BATTERY_PATH + "/battery/voltage_now", std::to_string(tempVoltage));
     } else {
@@ -262,7 +262,7 @@ HWTEST_F (BatteryClientTest, BatteryClient006, TestSize.Level1)
         auto temperature = BatterySrvClient.GetBatteryTemperature();
         BATTERY_HILOGI(LABEL_TEST, "BatteryClientTest::temperature=%{public}d", temperature);
         GTEST_LOG_(INFO) << "BatteryClient::BatteryClient006 executing, temperature=" << temperature;
-        ASSERT_TRUE(temperature == 222);
+        ASSERT_EQ(temperature, 222);
 
         TestUtils::WriteMock(MOCK_BATTERY_PATH + "/battery/temp", std::to_string(tempTempPresent));
     } else {
@@ -289,7 +289,7 @@ HWTEST_F (BatteryClientTest, BatteryClient007, TestSize.Level1)
         auto technology = BatterySrvClient.GetTechnology();
         BATTERY_HILOGI(LABEL_TEST, "BatteryClientTest::technology=%{public}s", technology.c_str());
         GTEST_LOG_(INFO) << "BatteryClient::BatteryClient007 executing, technology=" << technology;
-        ASSERT_TRUE(technology == "H2");
+        ASSERT_EQ(technology, "H2");
 
         TestUtils::WriteMock(MOCK_BATTERY_PATH + "/ohos-fgu/technology", tempTechnology);
     } else {
@@ -297,7 +297,7 @@ HWTEST_F (BatteryClientTest, BatteryClient007, TestSize.Level1)
         BATTERY_HILOGI(LABEL_TEST, "BatteryClientTest::technology=%{public}s", technology.c_str());
         GTEST_LOG_(INFO) << "BatteryClient::BatteryClient007 executing, technology=" << technology;
 #ifdef PC_TEST
-        ASSERT_TRUE(technology == "Li-ion");
+        ASSERT_EQ(technology, "Li-ion");
 #else
         ASSERT_TRUE(technology == "Li-poly" || technology == "Li-ion");
 #endif
@@ -325,7 +325,7 @@ HWTEST_F (BatteryClientTest, BatteryClient008, TestSize.Level1)
         GTEST_LOG_(INFO) << "BatteryClient::BatteryClient008 executing, pluggedType="
             << static_cast<int32_t>(pluggedType);
         
-        ASSERT_TRUE(pluggedType == OHOS::PowerMgr::BatteryPluggedType::PLUGGED_TYPE_USB);
+        ASSERT_EQ(pluggedType, OHOS::PowerMgr::BatteryPluggedType::PLUGGED_TYPE_USB);
     } else {
         auto pluggedType = BatterySrvClient.GetPluggedType();
         BATTERY_HILOGI(LABEL_TEST, "BatteryClientTest::pluggedType=%{public}d",
@@ -333,9 +333,9 @@ HWTEST_F (BatteryClientTest, BatteryClient008, TestSize.Level1)
         GTEST_LOG_(INFO) << "BatteryClient::BatteryClient008 executing, pluggedType="
             << static_cast<int32_t>(pluggedType);
 #ifdef PC_TEST
-        ASSERT_TRUE(pluggedType == OHOS::PowerMgr::BatteryPluggedType::PLUGGED_TYPE_AC);
+        ASSERT_EQ(pluggedType, OHOS::PowerMgr::BatteryPluggedType::PLUGGED_TYPE_AC);
 #else
-        EXPECT_FALSE(pluggedType == OHOS::PowerMgr::BatteryPluggedType::PLUGGED_TYPE_BUTT);
+        EXPECT_NE(pluggedType, OHOS::PowerMgr::BatteryPluggedType::PLUGGED_TYPE_BUTT);
 #endif
     }
     BATTERY_HILOGI(LABEL_TEST, "BatteryClient::BatteryClient008 function end!");
@@ -439,7 +439,7 @@ HWTEST_F (BatteryClientTest, BatteryClient012, TestSize.Level1)
             static_cast<int32_t>(batterylevel));
         GTEST_LOG_(INFO) << "BatteryClient::BatteryClient012 executing, batterylevel="
             << static_cast<int32_t>(batterylevel);
-        ASSERT_TRUE(batterylevel == OHOS::PowerMgr::BatteryCapacityLevel::LEVEL_CRITICAL);
+        ASSERT_EQ(batterylevel, OHOS::PowerMgr::BatteryCapacityLevel::LEVEL_CRITICAL);
 
         TestUtils::WriteMock(MOCK_BATTERY_PATH + "/battery/capacity", std::to_string(tempCapacity));
     } else {
@@ -450,7 +450,7 @@ HWTEST_F (BatteryClientTest, BatteryClient012, TestSize.Level1)
         GTEST_LOG_(INFO) << "BatteryClient::BatteryClient012 executing, batterylevel="
             << static_cast<int32_t>(batterylevel);
         if (capacity < BATTERY_EMERGENCY_THRESHOLD) {
-            ASSERT_TRUE(batterylevel == OHOS::PowerMgr::BatteryCapacityLevel::LEVEL_CRITICAL);
+            ASSERT_EQ(batterylevel, OHOS::PowerMgr::BatteryCapacityLevel::LEVEL_CRITICAL);
         }
     }
     BATTERY_HILOGI(LABEL_TEST, "BatteryClient::BatteryClient012 function end!");
@@ -473,7 +473,7 @@ HWTEST_F (BatteryClientTest, BatteryClient013, TestSize.Level1)
             static_cast<int32_t>(batterylevel));
         GTEST_LOG_(INFO) << "BatteryClient::BatteryClient013 executing, batterylevel="
             << static_cast<int32_t>(batterylevel);
-        ASSERT_TRUE(batterylevel == OHOS::PowerMgr::BatteryCapacityLevel::LEVEL_LOW);
+        ASSERT_EQ(batterylevel, OHOS::PowerMgr::BatteryCapacityLevel::LEVEL_LOW);
 
         TestUtils::WriteMock(MOCK_BATTERY_PATH + "/battery/capacity", std::to_string(tempCapacity));
     } else {
@@ -484,7 +484,7 @@ HWTEST_F (BatteryClientTest, BatteryClient013, TestSize.Level1)
         GTEST_LOG_(INFO) << "BatteryClient::BatteryClient013 executing, batterylevel="
             << static_cast<int32_t>(batterylevel);
         if (capacity >= BATTERY_EMERGENCY_THRESHOLD && capacity <= BATTERY_LOW_THRESHOLD) {
-            ASSERT_TRUE(batterylevel == OHOS::PowerMgr::BatteryCapacityLevel::LEVEL_LOW);
+            ASSERT_EQ(batterylevel, OHOS::PowerMgr::BatteryCapacityLevel::LEVEL_LOW);
         }
     }
     BATTERY_HILOGI(LABEL_TEST, "BatteryClient::BatteryClient013 function end!");
@@ -507,7 +507,7 @@ HWTEST_F (BatteryClientTest, BatteryClient014, TestSize.Level1)
             static_cast<int32_t>(batterylevel));
         GTEST_LOG_(INFO) << "BatteryClient::BatteryClient014 executing, batterylevel="
             << static_cast<int32_t>(batterylevel);
-        ASSERT_TRUE(batterylevel == OHOS::PowerMgr::BatteryCapacityLevel::LEVEL_NORMAL);
+        ASSERT_EQ(batterylevel, OHOS::PowerMgr::BatteryCapacityLevel::LEVEL_NORMAL);
 
         TestUtils::WriteMock(MOCK_BATTERY_PATH + "/battery/capacity", std::to_string(tempCapacity));
     } else {
@@ -518,7 +518,7 @@ HWTEST_F (BatteryClientTest, BatteryClient014, TestSize.Level1)
         GTEST_LOG_(INFO) << "BatteryClient::BatteryClient014 executing, batterylevel="
             << static_cast<int32_t>(batterylevel);
         if (capacity > BATTERY_LOW_THRESHOLD && capacity <= BATTERY_NORMAL_THRESHOLD) {
-            ASSERT_TRUE(batterylevel == OHOS::PowerMgr::BatteryCapacityLevel::LEVEL_NORMAL);
+            ASSERT_EQ(batterylevel, OHOS::PowerMgr::BatteryCapacityLevel::LEVEL_NORMAL);
         }
     }
     BATTERY_HILOGI(LABEL_TEST, "BatteryClient::BatteryClient014 function end!");
@@ -541,7 +541,7 @@ HWTEST_F (BatteryClientTest, BatteryClient015, TestSize.Level1)
             static_cast<int32_t>(batterylevel));
         GTEST_LOG_(INFO) << "BatteryClient::BatteryClient015 executing, batterylevel="
             << static_cast<int32_t>(batterylevel);
-        ASSERT_TRUE(batterylevel == OHOS::PowerMgr::BatteryCapacityLevel::LEVEL_HIGH);
+        ASSERT_EQ(batterylevel, OHOS::PowerMgr::BatteryCapacityLevel::LEVEL_HIGH);
 
         TestUtils::WriteMock(MOCK_BATTERY_PATH + "/battery/capacity", std::to_string(tempCapacity));
     } else {
@@ -552,7 +552,7 @@ HWTEST_F (BatteryClientTest, BatteryClient015, TestSize.Level1)
         GTEST_LOG_(INFO) << "BatteryClient::BatteryClient015 executing, batterylevel="
             << static_cast<int32_t>(batterylevel);
         if (capacity > BATTERY_NORMAL_THRESHOLD && capacity <= BATTERY_HIGH_THRESHOLD) {
-            ASSERT_TRUE(batterylevel == OHOS::PowerMgr::BatteryCapacityLevel::LEVEL_HIGH);
+            ASSERT_EQ(batterylevel, OHOS::PowerMgr::BatteryCapacityLevel::LEVEL_HIGH);
         }
     }
     BATTERY_HILOGI(LABEL_TEST, "BatteryClient::BatteryClient015 function end!");
@@ -575,7 +575,7 @@ HWTEST_F (BatteryClientTest, BatteryClient016, TestSize.Level1)
            static_cast<int32_t>(batterylevel));
         GTEST_LOG_(INFO) << "BatteryClient::BatteryClient016 executing, batterylevel="
            << static_cast<int32_t>(batterylevel);
-        ASSERT_TRUE(batterylevel == OHOS::PowerMgr::BatteryCapacityLevel::LEVEL_FULL);
+        ASSERT_EQ(batterylevel, OHOS::PowerMgr::BatteryCapacityLevel::LEVEL_FULL);
 
         TestUtils::WriteMock(MOCK_BATTERY_PATH + "/battery/capacity", std::to_string(tempCapacity));
     } else {
@@ -586,7 +586,7 @@ HWTEST_F (BatteryClientTest, BatteryClient016, TestSize.Level1)
         GTEST_LOG_(INFO) << "BatteryClient::BatteryClient016 executing, batterylevel="
             << static_cast<int32_t>(batterylevel);
         if (capacity == BATTERY_HIGH_FULL) {
-            ASSERT_TRUE(batterylevel == OHOS::PowerMgr::BatteryCapacityLevel::LEVEL_FULL);
+            ASSERT_EQ(batterylevel, OHOS::PowerMgr::BatteryCapacityLevel::LEVEL_FULL);
         }
     }
     BATTERY_HILOGI(LABEL_TEST, "BatteryClient::BatteryClient016 function end!");
@@ -807,7 +807,7 @@ HWTEST_F(BatteryClientTest, BatteryClient024, TestSize.Level0)
     BatterySrvClient.proxy_ = g_mockProxy;
     auto capacity = BatterySrvClient.GetCapacity();
     BatterySrvClient.proxy_ = proxy;
-    EXPECT_TRUE(capacity == INVALID_BATT_INT_VALUE);
+    EXPECT_EQ(capacity, INVALID_BATT_INT_VALUE);
     BATTERY_HILOGI(LABEL_TEST, "BatteryClient024 function end!");
 }
 
@@ -825,7 +825,7 @@ HWTEST_F(BatteryClientTest, BatteryClient025, TestSize.Level0)
     BatterySrvClient.proxy_ = g_mockProxy;
     auto chargingStatus = BatterySrvClient.GetChargingStatus();
     BatterySrvClient.proxy_ = proxy;
-    EXPECT_TRUE(chargingStatus == BatteryChargeState::CHARGE_STATE_BUTT);
+    EXPECT_EQ(chargingStatus, BatteryChargeState::CHARGE_STATE_BUTT);
     BATTERY_HILOGI(LABEL_TEST, "BatteryClient025 function end!");
 }
 
@@ -843,7 +843,7 @@ HWTEST_F(BatteryClientTest, BatteryClient026, TestSize.Level0)
     BatterySrvClient.proxy_ = g_mockProxy;
     auto healthStatus = BatterySrvClient.GetHealthStatus();
     BatterySrvClient.proxy_ = proxy;
-    EXPECT_TRUE(healthStatus == BatteryHealthState::HEALTH_STATE_BUTT);
+    EXPECT_EQ(healthStatus, BatteryHealthState::HEALTH_STATE_BUTT);
     BATTERY_HILOGI(LABEL_TEST, "BatteryClient026 function end!");
 }
 
@@ -861,7 +861,7 @@ HWTEST_F(BatteryClientTest, BatteryClient027, TestSize.Level0)
     BatterySrvClient.proxy_ = g_mockProxy;
     auto pluggedType = BatterySrvClient.GetPluggedType();
     BatterySrvClient.proxy_ = proxy;
-    EXPECT_TRUE(pluggedType == BatteryPluggedType::PLUGGED_TYPE_BUTT);
+    EXPECT_EQ(pluggedType, BatteryPluggedType::PLUGGED_TYPE_BUTT);
     BATTERY_HILOGI(LABEL_TEST, "BatteryClient027 function end!");
 }
 
@@ -879,7 +879,7 @@ HWTEST_F(BatteryClientTest, BatteryClient028, TestSize.Level0)
     BatterySrvClient.proxy_ = g_mockProxy;
     auto voltage = BatterySrvClient.GetVoltage();
     BatterySrvClient.proxy_ = proxy;
-    EXPECT_TRUE(voltage == INVALID_BATT_INT_VALUE);
+    EXPECT_EQ(voltage, INVALID_BATT_INT_VALUE);
     BATTERY_HILOGI(LABEL_TEST, "BatteryClient028 function end!");
 }
 
@@ -897,7 +897,7 @@ HWTEST_F(BatteryClientTest, BatteryClient029, TestSize.Level0)
     BatterySrvClient.proxy_ = g_mockProxy;
     auto present = BatterySrvClient.GetPresent();
     BatterySrvClient.proxy_ = proxy;
-    EXPECT_TRUE(present == INVALID_BATT_BOOL_VALUE);
+    EXPECT_EQ(present, INVALID_BATT_BOOL_VALUE);
     BATTERY_HILOGI(LABEL_TEST, "BatteryClient029 function end!");
 }
 
@@ -915,7 +915,7 @@ HWTEST_F(BatteryClientTest, BatteryClient030, TestSize.Level0)
     BatterySrvClient.proxy_ = g_mockProxy;
     auto technology = BatterySrvClient.GetTechnology();
     BatterySrvClient.proxy_ = proxy;
-    EXPECT_TRUE(technology == INVALID_STRING_VALUE);
+    EXPECT_EQ(technology, INVALID_STRING_VALUE);
     BATTERY_HILOGI(LABEL_TEST, "BatteryClient030 function end!");
 }
 
@@ -933,7 +933,7 @@ HWTEST_F(BatteryClientTest, BatteryClient031, TestSize.Level0)
     BatterySrvClient.proxy_ = g_mockProxy;
     auto totalEnergy = BatterySrvClient.GetTotalEnergy();
     BatterySrvClient.proxy_ = proxy;
-    EXPECT_TRUE(totalEnergy == INVALID_BATT_INT_VALUE);
+    EXPECT_EQ(totalEnergy, INVALID_BATT_INT_VALUE);
     BATTERY_HILOGI(LABEL_TEST, "BatteryClient031 function end!");
 }
 
@@ -951,7 +951,7 @@ HWTEST_F(BatteryClientTest, BatteryClient032, TestSize.Level0)
     BatterySrvClient.proxy_ = g_mockProxy;
     auto nowCurr = BatterySrvClient.GetNowCurrent();
     BatterySrvClient.proxy_ = proxy;
-    EXPECT_TRUE(nowCurr == INVALID_BATT_INT_VALUE);
+    EXPECT_EQ(nowCurr, INVALID_BATT_INT_VALUE);
     BATTERY_HILOGI(LABEL_TEST, "BatteryClient032 function end!");
 }
 
@@ -969,7 +969,7 @@ HWTEST_F(BatteryClientTest, BatteryClient033, TestSize.Level0)
     BatterySrvClient.proxy_ = g_mockProxy;
     auto remainEnergy = BatterySrvClient.GetRemainEnergy();
     BatterySrvClient.proxy_ = proxy;
-    EXPECT_TRUE(remainEnergy == INVALID_BATT_INT_VALUE);
+    EXPECT_EQ(remainEnergy, INVALID_BATT_INT_VALUE);
     BATTERY_HILOGI(LABEL_TEST, "BatteryClient033 function end!");
 }
 
@@ -987,7 +987,7 @@ HWTEST_F(BatteryClientTest, BatteryClient034, TestSize.Level0)
     BatterySrvClient.proxy_ = g_mockProxy;
     auto temperature = BatterySrvClient.GetBatteryTemperature();
     BatterySrvClient.proxy_ = proxy;
-    EXPECT_TRUE(temperature == INVALID_BATT_TEMP_VALUE);
+    EXPECT_EQ(temperature, INVALID_BATT_TEMP_VALUE);
     BATTERY_HILOGI(LABEL_TEST, "BatteryClient034 function end!");
 }
 
@@ -1005,7 +1005,7 @@ HWTEST_F(BatteryClientTest, BatteryClient035, TestSize.Level0)
     BatterySrvClient.proxy_ = g_mockProxy;
     auto batteryCapacityLevel = BatterySrvClient.GetCapacityLevel();
     BatterySrvClient.proxy_ = proxy;
-    EXPECT_TRUE(batteryCapacityLevel == BatteryCapacityLevel::LEVEL_NONE);
+    EXPECT_EQ(batteryCapacityLevel, BatteryCapacityLevel::LEVEL_NONE);
     BATTERY_HILOGI(LABEL_TEST, "BatteryClient035 function end!");
 }
 
@@ -1023,7 +1023,7 @@ HWTEST_F(BatteryClientTest, BatteryClient036, TestSize.Level0)
     BatterySrvClient.proxy_ = g_mockProxy;
     auto remainTime = BatterySrvClient.GetRemainingChargeTime();
     BatterySrvClient.proxy_ = proxy;
-    EXPECT_TRUE(remainTime == INVALID_REMAINING_CHARGE_TIME_VALUE);
+    EXPECT_EQ(remainTime, INVALID_REMAINING_CHARGE_TIME_VALUE);
     BATTERY_HILOGI(LABEL_TEST, "BatteryClient036 function end!");
 }
 

@@ -490,7 +490,7 @@ HWTEST_F(BatteryNotifyTest, BatteryNotify024, TestSize.Level1)
     auto& batteryConfig = BatteryConfig::GetInstance();
     batteryConfig.config_ = parseResult;
     batteryConfig.ParsePopupConf();
-    EXPECT_TRUE(batteryConfig.popupConfig_.size() == 1);
+    EXPECT_EQ(batteryConfig.popupConfig_.size(), 1);
     bool ret = g_batteryNotify->HandleNotification("XXX");
     BATTERY_HILOGI(LABEL_TEST, "HandleNotification ret[%d]", static_cast<int32_t>(ret));
 #ifndef BATTERY_SUPPORT_NOTIFICATION
@@ -512,35 +512,35 @@ HWTEST_F(BatteryNotifyTest, BatteryNotify025, TestSize.Level1)
     std::unordered_map<std::string, std::string> stringMap;
     std::string jsonStr = "mock data";
     localeConfig.SaveJsonToMap(jsonStr, "", stringMap);
-    EXPECT_TRUE(stringMap.size() == 0);
+    EXPECT_EQ(stringMap.size(), 0);
 
     jsonStr = R"(null)";
     localeConfig.SaveJsonToMap(jsonStr, "", stringMap);
-    EXPECT_TRUE(stringMap.size() == 0);
+    EXPECT_EQ(stringMap.size(), 0);
 
     jsonStr = R"([{"wirelesscharger": null}])";
     localeConfig.SaveJsonToMap(jsonStr, "", stringMap);
-    EXPECT_TRUE(stringMap.size() == 0);
+    EXPECT_EQ(stringMap.size(), 0);
 
     jsonStr = R"({"wirelesscharger": null})";
     localeConfig.SaveJsonToMap(jsonStr, "", stringMap);
-    EXPECT_TRUE(stringMap.size() == 0);
+    EXPECT_EQ(stringMap.size(), 0);
 
     jsonStr = R"({"string": null})";
     localeConfig.SaveJsonToMap(jsonStr, "", stringMap);
-    EXPECT_TRUE(stringMap.size() == 0);
+    EXPECT_EQ(stringMap.size(), 0);
 
     jsonStr = R"({"string": 1})";
     localeConfig.SaveJsonToMap(jsonStr, "", stringMap);
-    EXPECT_TRUE(stringMap.size() == 0);
+    EXPECT_EQ(stringMap.size(), 0);
 
     jsonStr = R"({"string": [{"name": ""},{"value": ""},{"name": 1,"value": ""}]})";
     localeConfig.SaveJsonToMap(jsonStr, "", stringMap);
-    EXPECT_TRUE(stringMap.size() == 0);
+    EXPECT_EQ(stringMap.size(), 0);
 
     jsonStr = R"({"string": [{"name": "","value": 1},{"name": "","value": ""}]})";
     localeConfig.SaveJsonToMap(jsonStr, "", stringMap);
-    EXPECT_TRUE(stringMap.size() == 0);
+    EXPECT_EQ(stringMap.size(), 0);
     BATTERY_HILOGI(LABEL_TEST, "BatteryNotify025 function end!");
 }
 

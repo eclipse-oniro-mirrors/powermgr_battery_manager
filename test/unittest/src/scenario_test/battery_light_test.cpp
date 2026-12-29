@@ -102,7 +102,7 @@ HWTEST_F(BatteryLightTest, BatteryLight001, TestSize.Level1)
     BATTERY_HILOGI(LABEL_TEST, "BatteryLight001 function start!");
     RETURN_IF(!g_light.isAvailable());
     g_light.TurnOff();
-    EXPECT_TRUE(g_light.GetLightColor() == 0U);
+    EXPECT_EQ(g_light.GetLightColor(), 0U);
     BATTERY_HILOGI(LABEL_TEST, "BatteryLight001 function end!");
 }
 
@@ -118,7 +118,7 @@ HWTEST_F(BatteryLightTest, BatteryLight002, TestSize.Level1)
     RETURN_IF(!g_light.isAvailable());
     uint32_t color = 0U;
     g_light.TurnOn(color);
-    EXPECT_TRUE(g_light.GetLightColor() == color);
+    EXPECT_EQ(g_light.GetLightColor(), color);
     BATTERY_HILOGI(LABEL_TEST, "BatteryLight002 function end!");
 }
 
@@ -151,7 +151,7 @@ HWTEST_F(BatteryLightTest, BatteryLight004, TestSize.Level1)
     RETURN_IF(!g_light.isAvailable());
     uint32_t color = 0x7fffffff;
     g_light.TurnOn(color);
-    EXPECT_TRUE(g_light.GetLightColor() == color);
+    EXPECT_EQ(g_light.GetLightColor(), color);
     BATTERY_HILOGI(LABEL_TEST, "BatteryLight004 function end!");
 }
 
