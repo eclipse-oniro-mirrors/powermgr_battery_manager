@@ -15,16 +15,20 @@
 
 #include "cli_handler.h"
 
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <datetime_ex.h>
 #include <functional>
 #include <iostream>
 #include <string>
 #include <unordered_map>
-#include <cstring>
 
 #include "battery_info.h"
 #include "battery_srv_client.h"
 #include "battery_srv_errors.h"
 #include "cJSON.h"
+#include "cli_log.h"
 
 namespace {
 using CommandHandler = std::function<int(int, char**)>;
@@ -42,21 +46,40 @@ struct cJSONDeleter {
 };
 using cJSONPtr = std::unique_ptr<cJSON, cJSONDeleter>;
 
-static constexpr uint32_t CLI_SUCCESS = 0;
-static constexpr uint32_t CLI_FAILURE = 1;
-static constexpr uint32_t CLI_CMD_PARAM_INDEX_1 = 1;
-static constexpr uint32_t CLI_CMD_PARAM_INDEX_2 = 2;
-static const char* CLI_TOOL_NAME = nullptr;
+static constexpr int CLI_SUCCESS = 0;
+static constexpr int CLI_FAILURE = 1;
+static constexpr int CLI_CMD_PARAM_INDEX_1 = 1;
+static constexpr int CLI_CMD_PARAM_INDEX_2 = 2;
 static constexpr const char* TOOL_DESCRIPTION =
     "Battery capacity and energy query tool. "
     "Used for system management, maintenance troubleshooting and battery status inspection. "
     "Not applicable for real-time battery monitoring or battery event subscription.";
 static std::unordered_map<std::string, Command> g_commands;
 static bool g_hasSubcommands = false;
+static std::string g_lastErrCode;
+static int64_t g_startTimeMs = 0;
 
 #define CLI_LOG(fmt, ...) fprintf(stdout, fmt "\n", ##__VA_ARGS__)
 #define REGISTER_CMD(name, desc, usage, params, examples, handler) \
     g_commands[name] = { name, desc, usage, params, examples, handler }
+
+static void LogStart(int argc, char** argv)
+{
+    std::string command = (argc > CLI_CMD_PARAM_INDEX_1) ? argv[CLI_CMD_PARAM_INDEX_1] : "";
+    CLI_HILOGI("[start] invoked with command=%{public}s",
+        command.empty() ? "<none>" : command.c_str());
+}
+
+static void LogFinish(int ret)
+{
+    int64_t durationMs = OHOS::GetTickCount() - g_startTimeMs;
+    std::string message = std::string("status=") + (ret == CLI_SUCCESS ? "success" : "failed") +
+        " durationMs=" + std::to_string(durationMs);
+    if (ret != CLI_SUCCESS) {
+        message += " errCode=" + g_lastErrCode;
+    }
+    CLI_HILOGI("[finish] %{public}s", message.c_str());
+}
 
 bool HasHelpFlag(int argc, char** argv, int start)
 {
@@ -72,6 +95,8 @@ bool HasHelpFlag(int argc, char** argv, int start)
 static int OutputFallbackError(const std::string& errCode, const std::string& errMsg,
     const std::string& suggestion)
 {
+    g_lastErrCode = errCode;
+    CLI_HILOGE("[error] errCode=%{public}s, errMsg=%{public}s", errCode.c_str(), errMsg.c_str());
     std::cout << "{\"type\":\"result\",\"status\":\"failed\",\"errCode\":\"" << errCode
               << "\",\"errMsg\":\"" << errMsg
               << "\",\"suggestion\":\"" << suggestion << "\"}" << std::endl;
@@ -102,6 +127,8 @@ static int OutputSuccess(cJSONPtr& data)
 static int OutputError(const std::string& errCode, const std::string& errMsg,
     const std::string& suggestion)
 {
+    g_lastErrCode = errCode;
+    CLI_HILOGE("[error] errCode=%{public}s, errMsg=%{public}s", errCode.c_str(), errMsg.c_str());
     cJSONPtr root(cJSON_CreateObject());
     if (!root) {
         return OutputFallbackError("ERR_JSON_ALLOC_FAILED",
@@ -134,6 +161,7 @@ static void PrintFullHelp()
     CLI_LOG("");
     CLI_LOG("Parameters:");
     CLI_LOG("  --help             Display this help message");
+    CLI_LOG("  --version          Display the tool version");
     if (g_hasSubcommands) {
         CLI_LOG("");
         CLI_LOG("SubCommands:");
@@ -185,10 +213,13 @@ static int PrintSubcommandHelp(const std::string& targetCmd)
 static int CmdCapacity([[maybe_unused]] int argc, [[maybe_unused]] char** argv)
 {
     if (argc > 0) {
+        CLI_HILOGE("[validated] params invalid, errCode=ERR_ARG_INVALID");
         return OutputError("ERR_ARG_INVALID",
             "Unexpected argument for 'capacity' command. This command takes no arguments.",
             "Usage: ohos-batteryManager capacity");
     }
+    CLI_HILOGI("[validated] params ok, capacity");
+
     auto& client = OHOS::DelayedRefSingleton<OHOS::PowerMgr::BatterySrvClient>::GetInstance();
     int32_t capacity = client.GetCapacity();
     if (capacity == OHOS::PowerMgr::INVALID_BATT_INT_VALUE) {
@@ -205,10 +236,13 @@ static int CmdCapacity([[maybe_unused]] int argc, [[maybe_unused]] char** argv)
 static int CmdTotalEnergy([[maybe_unused]] int argc, [[maybe_unused]] char** argv)
 {
     if (argc > 0) {
+        CLI_HILOGE("[validated] params invalid, errCode=ERR_ARG_INVALID");
         return OutputError("ERR_ARG_INVALID",
             "Unexpected argument for 'total-energy' command. This command takes no arguments.",
             "Usage: ohos-batteryManager total-energy");
     }
+    CLI_HILOGI("[validated] params ok, total-energy");
+
     auto& client = OHOS::DelayedRefSingleton<OHOS::PowerMgr::BatterySrvClient>::GetInstance();
     int32_t totalEnergy = client.GetTotalEnergy();
     if (totalEnergy == OHOS::PowerMgr::INVALID_BATT_INT_VALUE) {
@@ -225,10 +259,13 @@ static int CmdTotalEnergy([[maybe_unused]] int argc, [[maybe_unused]] char** arg
 static int CmdRemainEnergy([[maybe_unused]] int argc, [[maybe_unused]] char** argv)
 {
     if (argc > 0) {
+        CLI_HILOGE("[validated] params invalid, errCode=ERR_ARG_INVALID");
         return OutputError("ERR_ARG_INVALID",
             "Unexpected argument for 'remain-energy' command. This command takes no arguments.",
             "Usage: ohos-batteryManager remain-energy");
     }
+    CLI_HILOGI("[validated] params ok, remain-energy");
+
     auto& client = OHOS::DelayedRefSingleton<OHOS::PowerMgr::BatterySrvClient>::GetInstance();
     int32_t remainEnergy = client.GetRemainEnergy();
     if (remainEnergy == OHOS::PowerMgr::INVALID_BATT_INT_VALUE) {
@@ -268,30 +305,53 @@ static void InitCommands()
     g_hasSubcommands = (!g_commands.empty());
 }
 
-int HandleCommand(int argc, char** argv)
+static int DispatchCommand(int argc, char** argv)
 {
-    CLI_TOOL_NAME = argv[0];
     InitCommands();
 
     if (argc < CLI_CMD_PARAM_INDEX_2) {
+        CLI_HILOGE("[validated] params invalid, errCode=ERR_NO_COMMAND");
         return OutputError("ERR_NO_COMMAND",
             "No command specified.",
-            std::string("Run '") + argv[0] + " --help' for available commands.");
+            std::string("Run '") + CLI_TOOL_NAME + " --help' for available commands.");
     }
     if (strcmp(argv[CLI_CMD_PARAM_INDEX_1], "--help") == 0) {
+        CLI_HILOGI("[validated] params ok, help");
         PrintFullHelp();
+        return CLI_SUCCESS;
+    }
+    // Every tool must support --version, and its output must match the version field in the description file (spec 3.8)
+    if (strcmp(argv[CLI_CMD_PARAM_INDEX_1], "--version") == 0) {
+        CLI_HILOGI("[validated] params ok, version");
+        CLI_LOG("%s", CLI_TOOL_VERSION);
         return CLI_SUCCESS;
     }
 
     std::string cmdName = argv[CLI_CMD_PARAM_INDEX_1];
     auto it = g_commands.find(cmdName);
     if (it == g_commands.end()) {
+        CLI_HILOGE("[validated] params invalid, errCode=ERR_UNKNOWN_COMMAND");
         return OutputError("ERR_UNKNOWN_COMMAND",
             std::string("Unknown command: '") + cmdName + "'.",
-            std::string("Run '") + argv[0] + " --help' for available commands.");
+            std::string("Run '") + CLI_TOOL_NAME + " --help' for available commands.");
     }
     if (HasHelpFlag(argc, argv, CLI_CMD_PARAM_INDEX_2)) {
+        CLI_HILOGI("[validated] params ok, %{public}s help", cmdName.c_str());
         return PrintSubcommandHelp(cmdName);
     }
+
+    // Subcommand-specific argument validation (DFX-3: validated must reflect the validation result)
+    // is done in each handler
     return it->second.handler(argc - CLI_CMD_PARAM_INDEX_2, argv + CLI_CMD_PARAM_INDEX_2);
+}
+
+int HandleCommand(int argc, char** argv)
+{
+    OHOS::PowerMgr::InitCliSessionId();
+    g_lastErrCode.clear();
+    g_startTimeMs = OHOS::GetTickCount();
+    LogStart(argc, argv);
+    int ret = DispatchCommand(argc, argv);
+    LogFinish(ret);
+    return ret;
 }

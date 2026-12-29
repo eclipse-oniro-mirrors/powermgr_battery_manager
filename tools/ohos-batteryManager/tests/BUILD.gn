@@ -21,6 +21,7 @@ ohos_unittest("test_ohos_battery_manager_cli") {
 
   sources = [
     "../src/cli_handler.cpp",
+    "../src/cli_log.cpp",
     "test_main.cpp",
   ]
 

@@ -3,7 +3,12 @@
   "version": "1.0.0",
   "description": "Battery capacity and energy query tool. Used for system management, maintenance troubleshooting and battery status inspection. Not applicable for real-time battery monitoring or battery event subscription.",
   "executablePath": "/system/bin/cli_tool/executable/ohos-batteryManager",
+  "minApiLevel": 26,
+  "supportedDeviceTypes": ["phone", "tablet", "2in1"],
+  "featureFlags": [],
   "requirePermissions": [],
+  "isLockScreenExecutionAllowed": true,
+  "visibility": "public",
   "inputSchema": {
     "type": "object",
     "properties": {}
@@ -17,6 +22,7 @@
     "capacity": {
       "description": "Query battery capacity percentage (0-100%). Used for battery status checking and system management scenarios. Not applicable for real-time monitoring or subscription-based battery events.",
       "requirePermissions": [],
+      "visibility": "public",
       "inputSchema": {
         "type": "object",
         "properties": {}
@@ -64,7 +70,8 @@
     },
     "total-energy": {
       "description": "Query battery total energy in mAh. Used for battery hardware diagnostics and system maintenance scenarios. Requires system caller identity, not available for third-party applications.",
-      "requirePermissions": [],
+      "requirePermissions": ["ohos.permission.cli.BATTERY_INFO"],
+      "visibility": "private",
       "inputSchema": {
         "type": "object",
         "properties": {}
@@ -110,7 +117,8 @@
     },
     "remain-energy": {
       "description": "Query battery remaining energy in mAh. Used for battery health assessment and power management diagnostics. Requires system caller identity, not available for third-party applications.",
-      "requirePermissions": [],
+      "requirePermissions": ["ohos.permission.cli.BATTERY_INFO"],
+      "visibility": "private",
       "inputSchema": {
         "type": "object",
         "properties": {}
