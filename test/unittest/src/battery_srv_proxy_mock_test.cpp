@@ -69,7 +69,7 @@ HWTEST_F(BatteryProxyMockTest, BatteryProxyMockTest_001, TestSize.Level0)
     int32_t capacity = INVALID_BATT_INT_VALUE;
     int32_t errCode = g_proxy->GetCapacity(capacity);
     EXPECT_TRUE(errCode == INVALID_VALUE || errCode == ERR_INVALID_VALUE || errCode == ERR_INVALID_DATA);
-    EXPECT_TRUE(capacity == INVALID_BATT_INT_VALUE);
+    EXPECT_EQ(capacity, INVALID_BATT_INT_VALUE);
     BATTERY_HILOGI(LABEL_TEST, "BatteryProxyMockTest_001 function end!");
 }
 
@@ -139,7 +139,7 @@ HWTEST_F(BatteryProxyMockTest, BatteryProxyMockTest_005, TestSize.Level0)
     bool isPresent = INVALID_BATT_BOOL_VALUE;
     int32_t errCode = g_proxy->GetPresent(isPresent);
     EXPECT_TRUE(errCode == INVALID_VALUE || errCode == ERR_INVALID_VALUE || errCode == ERR_INVALID_DATA);
-    EXPECT_TRUE(isPresent == INVALID_BATT_BOOL_VALUE);
+    EXPECT_EQ(isPresent, INVALID_BATT_BOOL_VALUE);
     BATTERY_HILOGI(LABEL_TEST, "BatteryProxyMockTest_005 function end!");
 }
 
@@ -155,7 +155,7 @@ HWTEST_F(BatteryProxyMockTest, BatteryProxyMockTest_006, TestSize.Level0)
     std::string technology = INVALID_STRING_VALUE;
     int32_t errCode = g_proxy->GetTechnology(technology);
     EXPECT_TRUE(errCode == INVALID_VALUE || errCode == ERR_INVALID_VALUE || errCode == ERR_INVALID_DATA);
-    EXPECT_TRUE(technology == INVALID_STRING_VALUE);
+    EXPECT_EQ(technology, INVALID_STRING_VALUE);
     BATTERY_HILOGI(LABEL_TEST, "BatteryProxyMockTest_006 function end!");
 }
 
@@ -171,7 +171,7 @@ HWTEST_F(BatteryProxyMockTest, BatteryProxyMockTest_007, TestSize.Level0)
     int32_t totalEnergy = INVALID_BATT_INT_VALUE;
     int32_t errCode = g_proxy->GetTotalEnergy(totalEnergy);
     EXPECT_TRUE(errCode == INVALID_VALUE || errCode == ERR_INVALID_VALUE || errCode == ERR_INVALID_DATA);
-    EXPECT_TRUE(totalEnergy == INVALID_BATT_INT_VALUE);
+    EXPECT_EQ(totalEnergy, INVALID_BATT_INT_VALUE);
     BATTERY_HILOGI(LABEL_TEST, "BatteryProxyMockTest_007 function end!");
 }
 
@@ -187,7 +187,7 @@ HWTEST_F(BatteryProxyMockTest, BatteryProxyMockTest_008, TestSize.Level0)
     int32_t currentAverage = INVALID_BATT_INT_VALUE;
     int32_t errCode = g_proxy->GetCurrentAverage(currentAverage);
     EXPECT_TRUE(errCode == INVALID_VALUE || errCode == ERR_INVALID_VALUE || errCode == ERR_INVALID_DATA);
-    EXPECT_TRUE(currentAverage == INVALID_BATT_INT_VALUE);
+    EXPECT_EQ(currentAverage, INVALID_BATT_INT_VALUE);
     BATTERY_HILOGI(LABEL_TEST, "BatteryProxyMockTest_008 function end!");
 }
 
@@ -203,7 +203,7 @@ HWTEST_F(BatteryProxyMockTest, BatteryProxyMockTest_009, TestSize.Level0)
     int32_t nowCurrent = INVALID_BATT_INT_VALUE;
     int32_t errCode = g_proxy->GetNowCurrent(nowCurrent);
     EXPECT_TRUE(errCode == INVALID_VALUE || errCode == ERR_INVALID_VALUE || errCode == ERR_INVALID_DATA);
-    EXPECT_TRUE(nowCurrent == INVALID_BATT_INT_VALUE);
+    EXPECT_EQ(nowCurrent, INVALID_BATT_INT_VALUE);
     BATTERY_HILOGI(LABEL_TEST, "BatteryProxyMockTest_009 function end!");
 }
 
@@ -219,7 +219,7 @@ HWTEST_F(BatteryProxyMockTest, BatteryProxyMockTest_010, TestSize.Level0)
     int32_t remainEnergy = INVALID_BATT_INT_VALUE;
     int32_t errCode = g_proxy->GetRemainEnergy(remainEnergy);
     EXPECT_TRUE(errCode == INVALID_VALUE || errCode == ERR_INVALID_VALUE || errCode == ERR_INVALID_DATA);
-    EXPECT_TRUE(remainEnergy == INVALID_BATT_INT_VALUE);
+    EXPECT_EQ(remainEnergy, INVALID_BATT_INT_VALUE);
     BATTERY_HILOGI(LABEL_TEST, "BatteryProxyMockTest_010 function end!");
 }
 
@@ -235,7 +235,7 @@ HWTEST_F(BatteryProxyMockTest, BatteryProxyMockTest_011, TestSize.Level0)
     int32_t temperature = INVALID_BATT_TEMP_VALUE;
     int32_t errCode = g_proxy->GetBatteryTemperature(temperature);
     EXPECT_TRUE(errCode == INVALID_VALUE || errCode == ERR_INVALID_VALUE || errCode == ERR_INVALID_DATA);
-    EXPECT_TRUE(temperature == INVALID_BATT_TEMP_VALUE);
+    EXPECT_EQ(temperature, INVALID_BATT_TEMP_VALUE);
     BATTERY_HILOGI(LABEL_TEST, "BatteryProxyMockTest_011 function end!");
 }
 
@@ -269,7 +269,7 @@ HWTEST_F(BatteryProxyMockTest, BatteryProxyMockTest_013, TestSize.Level0)
     int64_t remainChargeTime = INVALID_REMAINING_CHARGE_TIME_VALUE;
     int32_t errCode = g_proxy->GetRemainingChargeTime(remainChargeTime);
     EXPECT_TRUE(errCode == INVALID_VALUE || errCode == ERR_INVALID_VALUE || errCode == ERR_INVALID_DATA);
-    EXPECT_TRUE(remainChargeTime == INVALID_REMAINING_CHARGE_TIME_VALUE);
+    EXPECT_EQ(remainChargeTime, INVALID_REMAINING_CHARGE_TIME_VALUE);
     BATTERY_HILOGI(LABEL_TEST, "BatteryProxyMockTest_013 function end!");
 }
 
@@ -285,7 +285,7 @@ HWTEST_F(BatteryProxyMockTest, BatteryProxyMockTest_014, TestSize.Level0)
     int32_t voltage = INVALID_BATT_INT_VALUE;
     int32_t errCode = g_proxy->GetVoltage(voltage);
     EXPECT_TRUE(errCode == INVALID_VALUE || errCode == ERR_INVALID_VALUE || errCode == ERR_INVALID_DATA);
-    EXPECT_TRUE(voltage == INVALID_BATT_INT_VALUE);
+    EXPECT_EQ(voltage, INVALID_BATT_INT_VALUE);
     BATTERY_HILOGI(LABEL_TEST, "BatteryProxyMockTest_014 function end!");
 }
 } // namespace

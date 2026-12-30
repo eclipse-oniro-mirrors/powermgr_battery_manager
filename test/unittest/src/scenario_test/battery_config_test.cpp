@@ -218,7 +218,7 @@ HWTEST_F(BatteryConfigTest, BatteryConfig010, TestSize.Level1)
 }
 
 /**
- * @tc.name: BatteryConfig0011
+ * @tc.name: BatteryConfig011
  * @tc.desc: Parse config, and configPath parameter is empty
  * @tc.type: FUNC
  * @tc.require: issueI5YZR1
@@ -250,7 +250,7 @@ HWTEST_F(BatteryConfigTest, BatteryConfig012, TestSize.Level1)
 }
 
 /**
- * @tc.name: BatteryConfig0013
+ * @tc.name: BatteryConfig013
  * @tc.desc: Get config Int value, paramter is invalid key
  * @tc.type: FUNC
  * @tc.require: issueI5YZR1
@@ -277,12 +277,12 @@ HWTEST_F(BatteryConfigTest, BatteryConfig0014, TestSize.Level1)
     std::string jsonStr = R"({"light": {"low": {"soc": "soc", "rgb": []}}})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseLightConf(key);
-    EXPECT_TRUE(g_configTest.lightConf_.size() == 0);
+    EXPECT_EQ(g_configTest.lightConf_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"light": {"low": {"soc": [], "rgb": "rgb"}}})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseLightConf(key);
-    EXPECT_TRUE(g_configTest.lightConf_.size() == 0);
+    EXPECT_EQ(g_configTest.lightConf_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     BATTERY_HILOGI(LABEL_TEST, "BatteryConfig0014 function end!");
 }
@@ -301,37 +301,37 @@ HWTEST_F(BatteryConfigTest, BatteryConfig0015, TestSize.Level1)
     std::string jsonStr = R"({"light": {"low": {"soc": [], "rgb": []}}})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseLightConf(key);
-    EXPECT_TRUE(g_configTest.lightConf_.size() == 0);
+    EXPECT_EQ(g_configTest.lightConf_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"light": {"low": {"soc": ["0", 10], "rgb": []}}})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseLightConf(key);
-    EXPECT_TRUE(g_configTest.lightConf_.size() == 0);
+    EXPECT_EQ(g_configTest.lightConf_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"light": {"low": {"soc": [0, "10"], "rgb": []}}})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseLightConf(key);
-    EXPECT_TRUE(g_configTest.lightConf_.size() == 0);
+    EXPECT_EQ(g_configTest.lightConf_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"light": {"low": {"soc": [0, 10], "rgb": []}}})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseLightConf(key);
-    EXPECT_TRUE(g_configTest.lightConf_.size() == 0);
+    EXPECT_EQ(g_configTest.lightConf_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"light": {"low": {"soc": [0, 10], "rgb": ["255", 0, 0]}}})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseLightConf(key);
-    EXPECT_TRUE(g_configTest.lightConf_.size() == 0);
+    EXPECT_EQ(g_configTest.lightConf_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"light": {"low": {"soc": [0, 10], "rgb": [255, "0", 0]}}})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseLightConf(key);
-    EXPECT_TRUE(g_configTest.lightConf_.size() == 0);
+    EXPECT_EQ(g_configTest.lightConf_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"light": {"low": {"soc": [0, 10], "rgb": [255, 0, "0"]}}})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseLightConf(key);
-    EXPECT_TRUE(g_configTest.lightConf_.size() == 0);
+    EXPECT_EQ(g_configTest.lightConf_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     BATTERY_HILOGI(LABEL_TEST, "BatteryConfig0015 function end!");
 }
@@ -374,11 +374,11 @@ HWTEST_F(BatteryConfigTest, BatteryConfig0017, TestSize.Level1)
     BATTERY_HILOGI(LABEL_TEST, "BatteryConfig0017 function start!");
     g_configTest.commonEventConf_.clear();
     g_configTest.ParseBootActionsConf();
-    EXPECT_TRUE(g_configTest.commonEventConf_.size() == 0);
+    EXPECT_EQ(g_configTest.commonEventConf_.size(), 0);
     std::string jsonStr = R"({"boot_actions": ""})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseBootActionsConf();
-    EXPECT_TRUE(g_configTest.commonEventConf_.size() == 0);
+    EXPECT_EQ(g_configTest.commonEventConf_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     BATTERY_HILOGI(LABEL_TEST, "BatteryConfig0017 function end!");
 }
@@ -393,12 +393,12 @@ HWTEST_F(BatteryConfigTest, BatteryConfig0018, TestSize.Level1)
 {
     BATTERY_HILOGI(LABEL_TEST, "BatteryConfig0018 function start!");
     g_configTest.ParseCommonEventConf(nullptr);
-    EXPECT_TRUE(g_configTest.commonEventConf_.size() == 0);
+    EXPECT_EQ(g_configTest.commonEventConf_.size(), 0);
     std::string jsonStr = R"({"sendcommonevent": ""})";
     cJSON* parseResult = cJSON_Parse(jsonStr.c_str());
     EXPECT_TRUE(parseResult);
     g_configTest.ParseCommonEventConf(parseResult);
-    EXPECT_TRUE(g_configTest.commonEventConf_.size() == 0);
+    EXPECT_EQ(g_configTest.commonEventConf_.size(), 0);
     DestroyJsonValue(parseResult);
     jsonStr = R"({"sendcommonevent": [{
             "event_name": 123,
@@ -408,7 +408,7 @@ HWTEST_F(BatteryConfigTest, BatteryConfig0018, TestSize.Level1)
     parseResult = cJSON_Parse(jsonStr.c_str());
     EXPECT_TRUE(parseResult);
     g_configTest.ParseCommonEventConf(parseResult);
-    EXPECT_TRUE(g_configTest.commonEventConf_.size() == 0);
+    EXPECT_EQ(g_configTest.commonEventConf_.size(), 0);
     DestroyJsonValue(parseResult);
     jsonStr = R"({"sendcommonevent": [{
             "event_name": "usual.event.BATTERY_CHANGED",
@@ -418,7 +418,7 @@ HWTEST_F(BatteryConfigTest, BatteryConfig0018, TestSize.Level1)
     parseResult = cJSON_Parse(jsonStr.c_str());
     EXPECT_TRUE(parseResult);
     g_configTest.ParseCommonEventConf(parseResult);
-    EXPECT_TRUE(g_configTest.commonEventConf_.size() == 0);
+    EXPECT_EQ(g_configTest.commonEventConf_.size(), 0);
     DestroyJsonValue(parseResult);
     jsonStr = R"({"sendcommonevent": [{
             "event_name": "usual.event.BATTERY_CHANGED",
@@ -428,7 +428,7 @@ HWTEST_F(BatteryConfigTest, BatteryConfig0018, TestSize.Level1)
     parseResult = cJSON_Parse(jsonStr.c_str());
     EXPECT_TRUE(parseResult);
     g_configTest.ParseCommonEventConf(parseResult);
-    EXPECT_TRUE(g_configTest.commonEventConf_.size() == 0);
+    EXPECT_EQ(g_configTest.commonEventConf_.size(), 0);
     DestroyJsonValue(parseResult);
     BATTERY_HILOGI(LABEL_TEST, "BatteryConfig0018 function end!");
 }
@@ -450,7 +450,7 @@ HWTEST_F(BatteryConfigTest, BatteryConfig0019, TestSize.Level1)
     cJSON* parseResult = cJSON_Parse(jsonStr.c_str());
     EXPECT_TRUE(parseResult);
     g_configTest.ParseCommonEventConf(parseResult);
-    EXPECT_TRUE(g_configTest.commonEventConf_.size() == 1);
+    EXPECT_EQ(g_configTest.commonEventConf_.size(), 1);
     DestroyJsonValue(parseResult);
     jsonStr = R"({"sendcommonevent": [{
             "event_name": "usual.event.BATTERY_CHANGED",
@@ -461,7 +461,7 @@ HWTEST_F(BatteryConfigTest, BatteryConfig0019, TestSize.Level1)
     EXPECT_TRUE(parseResult);
     g_configTest.ParseCommonEventConf(parseResult);
     DestroyJsonValue(parseResult);
-    EXPECT_TRUE(g_configTest.commonEventConf_.size() == 0);
+    EXPECT_EQ(g_configTest.commonEventConf_.size(), 0);
     jsonStr = R"({"sendcommonevent": [{
             "event_name": "usual.event.BATTERY_CHANGED",
             "scene_config": { "name" : "wireless", "not_equal" : null },
@@ -470,7 +470,7 @@ HWTEST_F(BatteryConfigTest, BatteryConfig0019, TestSize.Level1)
     parseResult = cJSON_Parse(jsonStr.c_str());
     EXPECT_TRUE(parseResult);
     g_configTest.ParseCommonEventConf(parseResult);
-    EXPECT_TRUE(g_configTest.commonEventConf_.size() == 0);
+    EXPECT_EQ(g_configTest.commonEventConf_.size(), 0);
     DestroyJsonValue(parseResult);
     jsonStr = R"({"sendcommonevent": [{
             "event_name": "usual.event.BATTERY_CHANGED",
@@ -480,7 +480,7 @@ HWTEST_F(BatteryConfigTest, BatteryConfig0019, TestSize.Level1)
     parseResult = cJSON_Parse(jsonStr.c_str());
     EXPECT_TRUE(parseResult);
     g_configTest.ParseCommonEventConf(parseResult);
-    EXPECT_TRUE(g_configTest.commonEventConf_.size() == 0);
+    EXPECT_EQ(g_configTest.commonEventConf_.size(), 0);
     DestroyJsonValue(parseResult);
     BATTERY_HILOGI(LABEL_TEST, "BatteryConfig0019 function end!");
 }
@@ -498,37 +498,37 @@ HWTEST_F(BatteryConfigTest, BatteryConfig0020, TestSize.Level1)
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.popupConfig_.clear();
     g_configTest.ParsePopupConf();
-    EXPECT_TRUE(g_configTest.popupConfig_.size() == 0);
+    EXPECT_EQ(g_configTest.popupConfig_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"popup": "popup"})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParsePopupConf();
-    EXPECT_TRUE(g_configTest.popupConfig_.size() == 0);
+    EXPECT_EQ(g_configTest.popupConfig_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"popup": {"XXX": null}})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParsePopupConf();
-    EXPECT_TRUE(g_configTest.popupConfig_.size() == 0);
+    EXPECT_EQ(g_configTest.popupConfig_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"popup": {"XXX": "XXX"}})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParsePopupConf();
-    EXPECT_TRUE(g_configTest.popupConfig_.size() == 0);
+    EXPECT_EQ(g_configTest.popupConfig_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"popup": {"XXX": [{"name": 123}]}})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParsePopupConf();
-    EXPECT_TRUE(g_configTest.popupConfig_.size() == 1);
+    EXPECT_EQ(g_configTest.popupConfig_.size(), 1);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"popup": {"XXX": [{"name": "123", "action": "456"}]}})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParsePopupConf();
-    EXPECT_TRUE(g_configTest.popupConfig_.size() == 1);
+    EXPECT_EQ(g_configTest.popupConfig_.size(), 1);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"popup": {"XXX": [{"name": "123", "action": 456}]}})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParsePopupConf();
-    EXPECT_TRUE(g_configTest.popupConfig_.size() == 1);
+    EXPECT_EQ(g_configTest.popupConfig_.size(), 1);
     DestroyJsonValue(g_configTest.config_);
     BATTERY_HILOGI(LABEL_TEST, "BatteryConfig0020 function end!");
 }
@@ -546,27 +546,27 @@ HWTEST_F(BatteryConfigTest, BatteryConfig0021, TestSize.Level1)
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.notificationConfMap_.clear();
     g_configTest.ParseNotificationConf();
-    EXPECT_TRUE(g_configTest.notificationConfMap_.size() == 0);
+    EXPECT_EQ(g_configTest.notificationConfMap_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"notification": "notification"})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseNotificationConf();
-    EXPECT_TRUE(g_configTest.notificationConfMap_.size() == 0);
+    EXPECT_EQ(g_configTest.notificationConfMap_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"notification": [{"name": 1}]})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseNotificationConf();
-    EXPECT_TRUE(g_configTest.notificationConfMap_.size() == 0);
+    EXPECT_EQ(g_configTest.notificationConfMap_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"notification": [{"name": "1", "icon": 2}]})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseNotificationConf();
-    EXPECT_TRUE(g_configTest.notificationConfMap_.size() == 0);
+    EXPECT_EQ(g_configTest.notificationConfMap_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"notification": [{"name": "1", "icon": "2", "title": 3}]})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseNotificationConf();
-    EXPECT_TRUE(g_configTest.notificationConfMap_.size() == 0);
+    EXPECT_EQ(g_configTest.notificationConfMap_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     BATTERY_HILOGI(LABEL_TEST, "BatteryConfig0021 function end!");
 }
@@ -584,7 +584,7 @@ HWTEST_F(BatteryConfigTest, BatteryConfig0022, TestSize.Level1)
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.notificationConfMap_.clear();
     g_configTest.ParseNotificationConf();
-    EXPECT_TRUE(g_configTest.notificationConfMap_.size() == 0);
+    EXPECT_EQ(g_configTest.notificationConfMap_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"notification": [{"name": "1", "icon": "2", "title": "3", "text": "4", "button": 5}]})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
@@ -593,29 +593,29 @@ HWTEST_F(BatteryConfigTest, BatteryConfig0022, TestSize.Level1)
     jsonStr = R"({"notification": [{"name": "1", "icon": "2", "title": "3", "text": "4", "button": []}]})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseNotificationConf();
-    EXPECT_TRUE(g_configTest.notificationConfMap_.size() == 0);
+    EXPECT_EQ(g_configTest.notificationConfMap_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"notification": [{"name": "1", "icon": "2", "title": "3", "text": "4", "button": [1, {}]}]})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseNotificationConf();
-    EXPECT_TRUE(g_configTest.notificationConfMap_.size() == 0);
+    EXPECT_EQ(g_configTest.notificationConfMap_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"notification": [{"name": "1", "icon": "2", "title": "3", "text": "4", "button": [{}, 2]}]})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseNotificationConf();
-    EXPECT_TRUE(g_configTest.notificationConfMap_.size() == 0);
+    EXPECT_EQ(g_configTest.notificationConfMap_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"notification": [{"name": "1", "icon": "2", "title": "3", "text": "4",
         "button": [{"name": 1}, {}]}]})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseNotificationConf();
-    EXPECT_TRUE(g_configTest.notificationConfMap_.size() == 0);
+    EXPECT_EQ(g_configTest.notificationConfMap_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"notification": [{"name": "1", "icon": "2", "title": "3", "text": "4", "inProgress": "true",
         "button": [{"name": 1}, {}]}]})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseNotificationConf();
-    EXPECT_TRUE(g_configTest.notificationConfMap_.size() == 0);
+    EXPECT_EQ(g_configTest.notificationConfMap_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     BATTERY_HILOGI(LABEL_TEST, "BatteryConfig0022 function end!");
 }
@@ -634,43 +634,43 @@ HWTEST_F(BatteryConfigTest, BatteryConfig0023, TestSize.Level1)
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.notificationConfMap_.clear();
     g_configTest.ParseNotificationConf();
-    EXPECT_TRUE(g_configTest.notificationConfMap_.size() == 0);
+    EXPECT_EQ(g_configTest.notificationConfMap_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"notification": [{"name": "1", "icon": "2", "title": "3", "text": "4",
         "button": [{"name": "1", "action": "1"}, {"name": 2}]}]})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseNotificationConf();
-    EXPECT_TRUE(g_configTest.notificationConfMap_.size() == 0);
+    EXPECT_EQ(g_configTest.notificationConfMap_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"notification": [{"name": "1", "icon": "2", "title": "3", "text": "4",
         "button": [{"name": "1", "action": "1"}, {"name": "2", "action": 2}]}]})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseNotificationConf();
-    EXPECT_TRUE(g_configTest.notificationConfMap_.size() == 0);
+    EXPECT_EQ(g_configTest.notificationConfMap_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"notification": [{"name": "1", "icon": "2", "title": "3", "text": "4",
         "button": [{"name": "1", "action": "1"}, {"name": "2", "action": "2"}]}]})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseNotificationConf();
-    EXPECT_TRUE(g_configTest.notificationConfMap_.size() == 1);
+    EXPECT_EQ(g_configTest.notificationConfMap_.size(), 1);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"notification": [{"name": "1", "icon": "2", "title": "3", "text": "4",
         "bannerFlags": 512, "button": [{"name": "1", "action": "1"}, {"name": "2", "action": "2"}]}]})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseNotificationConf();
-    EXPECT_TRUE(g_configTest.notificationConfMap_.size() == 1);
+    EXPECT_EQ(g_configTest.notificationConfMap_.size(), 1);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"notification": [{"name": "1", "icon": "2", "title": "3", "text": "4",
         "inProgress": true, "button": [{"name": "1", "action": "1"}, {"name": "2", "action": "2"}]}]})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseNotificationConf();
-    EXPECT_TRUE(g_configTest.notificationConfMap_.size() == 1);
+    EXPECT_EQ(g_configTest.notificationConfMap_.size(), 1);
     DestroyJsonValue(g_configTest.config_);
     jsonStr = R"({"notification": [{"name": "1", "icon": "2", "title": "3", "text": "4",
         "unRemovable": true, "button": [{"name": "1", "action": "1"}, {"name": "2", "action": "2"}]}]})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseNotificationConf();
-    EXPECT_TRUE(g_configTest.notificationConfMap_.size() == 1);
+    EXPECT_EQ(g_configTest.notificationConfMap_.size(), 1);
     DestroyJsonValue(g_configTest.config_);
     BATTERY_HILOGI(LABEL_TEST, "BatteryConfig0023 function end!");
 }
@@ -685,7 +685,7 @@ HWTEST_F(BatteryConfigTest, BatteryConfig0024, TestSize.Level1)
 {
     BATTERY_HILOGI(LABEL_TEST, "BatteryConfig0024 function start!");
     auto& ntfMap = g_configTest.GetNotificationConf();
-    EXPECT_TRUE(ntfMap.size() != 0);
+    EXPECT_NE(ntfMap.size(), 0);
     BATTERY_HILOGI(LABEL_TEST, "BatteryConfig0024 function end!");
 }
 
@@ -731,19 +731,19 @@ HWTEST_F(BatteryConfigTest, BatteryConfig0026, TestSize.Level1)
     std::string jsonStr = R"({"boot_actions": {"sendcommonevent": ""}})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseBootActionsConf();
-    EXPECT_TRUE(g_configTest.commonEventConf_.size() == 0);
+    EXPECT_EQ(g_configTest.commonEventConf_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
 
     jsonStr = R"({"boot_actions": null})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseBootActionsConf();
-    EXPECT_TRUE(g_configTest.commonEventConf_.size() == 0);
+    EXPECT_EQ(g_configTest.commonEventConf_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
 
     jsonStr = R"({"boot_actions": {"sendcommonevent": null}})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParseBootActionsConf();
-    EXPECT_TRUE(g_configTest.commonEventConf_.size() == 0);
+    EXPECT_EQ(g_configTest.commonEventConf_.size(), 0);
     DestroyJsonValue(g_configTest.config_);
     BATTERY_HILOGI(LABEL_TEST, "BatteryConfig0026 function end!");
 }
@@ -760,13 +760,13 @@ HWTEST_F(BatteryConfigTest, BatteryConfig0027, TestSize.Level1)
     std::string jsonStr = R"({"popup": {"XXX": [{"action": 456},{"name": "123"},{"name": 123, "action": 456}]}})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParsePopupConf();
-    EXPECT_TRUE(g_configTest.popupConfig_.size() == 1);
+    EXPECT_EQ(g_configTest.popupConfig_.size(), 1);
     DestroyJsonValue(g_configTest.config_);
 
     jsonStr = R"({"popup": {"XXX": [{"name": "123", "action": "456"}]}})";
     ASSERT_TRUE(ParseJsonStr(jsonStr, true));
     g_configTest.ParsePopupConf();
-    EXPECT_TRUE(g_configTest.popupConfig_.size() == 1);
+    EXPECT_EQ(g_configTest.popupConfig_.size(), 1);
     DestroyJsonValue(g_configTest.config_);
     BATTERY_HILOGI(LABEL_TEST, "BatteryConfig0027 function end!");
 }

@@ -83,11 +83,11 @@ static HWTEST_F(BatteryServiceTest, BatteryService000, TestSize.Level1)
 {
     BATTERY_HILOGI(LABEL_TEST, "BatteryService000 function start!");
     g_service = DelayedSpSingleton<BatteryService>::GetInstance();
-    EXPECT_TRUE(g_service != nullptr);
+    EXPECT_NE(g_service, nullptr);
     g_service->OnStart();
     g_service = nullptr;
     g_service = DelayedSpSingleton<BatteryService>::GetInstance();
-    EXPECT_TRUE(g_service != nullptr);
+    EXPECT_NE(g_service, nullptr);
     BATTERY_HILOGI(LABEL_TEST, "BatteryService000 function end!");
 }
 
@@ -117,7 +117,7 @@ static HWTEST_F(BatteryServiceTest, BatteryService004, TestSize.Level1)
         auto tempVoltage = g_service->GetVoltageInner();
         TestUtils::WriteMock(MOCK_BATTERY_PATH + "/battery/voltage_now", "4654321");
         auto voltage = g_service->GetVoltageInner();
-        EXPECT_TRUE(voltage == 4654321);
+        EXPECT_EQ(voltage, 4654321);
         TestUtils::WriteMock(MOCK_BATTERY_PATH + "/battery/voltage_now", std::to_string(tempVoltage));
     } else {
         auto voltage = g_service->GetVoltageInner();
@@ -176,7 +176,7 @@ static HWTEST_F(BatteryServiceTest, BatteryService006, TestSize.Level1)
         auto temperature = g_service->GetBatteryTemperatureInner();
         BATTERY_HILOGI(LABEL_TEST, "BatteryService006::temperature=%{public}d", temperature);
         GTEST_LOG_(INFO) << "BatteryService006 executing, temperature=" << temperature;
-        EXPECT_TRUE(temperature == 222);
+        EXPECT_EQ(temperature, 222);
         TestUtils::WriteMock(MOCK_BATTERY_PATH + "/battery/temp", std::to_string(tempTempPresent));
     } else {
         auto temperature = g_service->GetBatteryTemperatureInner();
@@ -188,7 +188,7 @@ static HWTEST_F(BatteryServiceTest, BatteryService006, TestSize.Level1)
 }
 
 /**
- * @tc.name: BatteryService012
+ * @tc.name: BatteryService007
  * @tc.desc: Test functions RegisterHdiStatusListener
  * @tc.type: FUNC
  * @tc.require: issueI5YZR1
@@ -529,7 +529,7 @@ static HWTEST_F(BatteryServiceTest, BatteryService024, TestSize.Level1)
         TestUtils::WriteMock(MOCK_BATTERY_PATH + "/battery/voltage_now", "4654321");
         int32_t voltage = 0;
         g_service->GetVoltage(voltage);
-        EXPECT_TRUE(voltage == 4654321);
+        EXPECT_EQ(voltage, 4654321);
         TestUtils::WriteMock(MOCK_BATTERY_PATH + "/battery/voltage_now", std::to_string(tempVoltage));
     } else {
         int32_t voltage = 0;
@@ -575,7 +575,7 @@ static HWTEST_F(BatteryServiceTest, BatteryService026, TestSize.Level1)
         g_service->GetBatteryTemperature(temperature);
         BATTERY_HILOGI(LABEL_TEST, "BatteryService026::temperature=%{public}d", temperature);
         GTEST_LOG_(INFO) << "BatteryService026 executing, temperature=" << temperature;
-        EXPECT_TRUE(temperature == 222);
+        EXPECT_EQ(temperature, 222);
         TestUtils::WriteMock(MOCK_BATTERY_PATH + "/battery/temp", std::to_string(tempTemperature));
     } else {
         int32_t temperature = 0;

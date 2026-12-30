@@ -188,7 +188,7 @@ ohos_unittest("test_battery_service_inner") {
 
   sources = [
     "${battery_manager_path}/test/utils/test_utils.cpp",
-    "src/battert_service_inner_test.cpp",
+    "src/battery_service_inner_test.cpp",
   ]
 
   configs = [

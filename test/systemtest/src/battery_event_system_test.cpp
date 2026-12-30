@@ -625,7 +625,7 @@ HWTEST_F(BatteryEventSystemTest, BatteryEventSystemTest009, TestSize.Level0)
     EXPECT_EQ(capacity, BatterySrvClient::GetInstance().GetCapacity());
 #ifndef PC_TEST
     EXPECT_EQ(g_capacityLevel, static_cast<int32_t>(BatteryCapacityLevel::LEVEL_CRITICAL));
-    EXPECT_TRUE(BatteryCapacityLevel::LEVEL_CRITICAL == BatterySrvClient::GetInstance().GetCapacityLevel());
+    EXPECT_EQ(BatteryCapacityLevel::LEVEL_CRITICAL, BatterySrvClient::GetInstance().GetCapacityLevel());
 #endif
 
     system("hidumper -s 3302 -a -u");
@@ -633,8 +633,8 @@ HWTEST_F(BatteryEventSystemTest, BatteryEventSystemTest009, TestSize.Level0)
         g_cv.notify_one();
     }
     EXPECT_EQ(g_chargeState, static_cast<int32_t>(BatteryChargeState::CHARGE_STATE_NONE));
-    EXPECT_TRUE(BatteryPluggedType::PLUGGED_TYPE_NONE == BatterySrvClient::GetInstance().GetPluggedType());
-    EXPECT_TRUE(BatteryChargeState::CHARGE_STATE_NONE == BatterySrvClient::GetInstance().GetChargingStatus());
+    EXPECT_EQ(BatteryPluggedType::PLUGGED_TYPE_NONE, BatterySrvClient::GetInstance().GetPluggedType());
+    EXPECT_EQ(BatteryChargeState::CHARGE_STATE_NONE, BatterySrvClient::GetInstance().GetChargingStatus());
     EXPECT_EQ(g_capacity, capacity);
     EXPECT_EQ(capacity, BatterySrvClient::GetInstance().GetCapacity());
 
@@ -648,10 +648,10 @@ HWTEST_F(BatteryEventSystemTest, BatteryEventSystemTest009, TestSize.Level0)
     EXPECT_EQ(g_capacity, capacity);
     EXPECT_EQ(capacity, BatterySrvClient::GetInstance().GetCapacity());
     EXPECT_EQ(g_capacityLevel, static_cast<int32_t>(BatteryCapacityLevel::LEVEL_HIGH));
-    EXPECT_TRUE(BatteryCapacityLevel::LEVEL_HIGH == BatterySrvClient::GetInstance().GetCapacityLevel());
+    EXPECT_EQ(BatteryCapacityLevel::LEVEL_HIGH, BatterySrvClient::GetInstance().GetCapacityLevel());
     EXPECT_EQ(g_chargeState, static_cast<int32_t>(BatteryChargeState::CHARGE_STATE_NONE));
-    EXPECT_TRUE(BatteryPluggedType::PLUGGED_TYPE_NONE == BatterySrvClient::GetInstance().GetPluggedType());
-    EXPECT_TRUE(BatteryChargeState::CHARGE_STATE_NONE == BatterySrvClient::GetInstance().GetChargingStatus());
+    EXPECT_EQ(BatteryPluggedType::PLUGGED_TYPE_NONE, BatterySrvClient::GetInstance().GetPluggedType());
+    EXPECT_EQ(BatteryChargeState::CHARGE_STATE_NONE, BatterySrvClient::GetInstance().GetChargingStatus());
 
     system("hidumper -s 3302 -a -r");
     if (g_cv.wait_for(lck, std::chrono::seconds(TIME_OUT)) == std::cv_status::timeout) {
